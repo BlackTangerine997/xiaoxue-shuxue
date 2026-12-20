@@ -67,10 +67,10 @@ MODS.push({
   ],
   lab: {
     build(stack, side) {
-      stack.innerHTML = `<div class="card labcard"><h3>① 数位表：小数点怎么跑</h3><p class="sub2">点右边的按钮乘或除以 10、100、1000，看<b>红色小数点</b>往哪边移、移几位。金色的 0 是位数不够时补上的。</p>
+      stack.innerHTML = `<div class="card labcard"><h3>① 数位表：小数点怎么跑</h3><p class="sub2">点<span class="where"></span>「操作」里的按钮，乘或除以 10、100、1000，看<b>红色小数点</b>往哪边移、移几位。金色的 0 是位数不够时补上的。</p>
           <div class="pvwrap"><table class="pv"><thead><tr>${PV.map(n => `<th>${n}</th>`).join('')}</tr></thead><tbody><tr id="m2Row"></tr></tbody></table><i class="pvdot" id="m2Dot"></i></div>
           <div class="eqn" id="m2Eq"></div></div>
-        <div class="card labcard"><h3>② 百格图：小数有多大</h3><p class="sub2">一个大方块代表 1，每一小格是 0.01。拖动滑块，或者用上面的按钮改变这个数。</p><div id="m2Grid"></div></div>`;
+        <div class="card labcard"><h3>② 百格图：小数有多大</h3><p class="sub2">一个大方块代表 1，每一小格是 0.01。拖动<span class="where2"></span>的滑块，或者点 ×10、÷10 这些按钮改变这个数。</p><div id="m2Grid"></div></div>`;
       side.innerHTML = `<div class="card-h"><h3>操作</h3></div>
         <div class="ctl"><label class="ctl-h" for="m2v"><span>选一个小数</span><b id="m2ov"></b></label><input type="range" id="m2v" min="1" max="399" step="1" value="205"></div>
         <div class="seg">${[['×10', 1], ['×100', 2], ['×1000', 3]].map(([s, k]) => `<button class="btn" data-k="${k}">${s}</button>`).join('')}</div>

@@ -38,9 +38,12 @@ main{max-width:1420px;margin:auto;padding:20px 24px 64px}
 .pad{padding:16px 18px}
 summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"";width:8px;height:8px;flex:none;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 5px;transition:transform .18s}
-details[open]>summary::after{transform:translateY(-2px) rotate(45deg)}
-summary:hover::after{border-color:var(--cyan)}
+/* 可展开的地方一律带文字提示：收着时显示“点开看 ▾”，打开后显示“收起 ▴” */
+summary::after{content:"点开看 ▾";flex:none;margin-left:auto;padding:2px 11px;border-radius:999px;font-size:12.5px;font-weight:700;letter-spacing:0;line-height:1.6;white-space:nowrap;color:var(--cyan);background:rgba(var(--k8),.12);border:1px solid rgba(var(--k8),.5);transition:background .15s}
+details[open]>summary::after{content:"收起 ▴";color:var(--muted);background:transparent;border-color:var(--line2);font-weight:600}
+summary:hover::after{background:rgba(var(--k8),.24)}
+.where::before{content:"右边"} .where2::before{content:"右边"}
+@media (max-width:1060px){.where::before{content:"下面"} .where2::before{content:"上面"}}
 .card-h{margin:-7px 0 3px}
 details:not([open])>.card-h{margin-bottom:-7px}
 .card-h h3{margin:0 auto 0 0;font-size:15px;letter-spacing:.3px}
@@ -142,6 +145,35 @@ input[type=range]{display:block;width:100%;accent-color:rgb(var(--k8));margin:0;
 .expr{font-size:21px;font-weight:600;letter-spacing:.5px;text-align:center;padding:14px 10px;border-radius:12px;background:rgb(var(--k51));border:1px solid var(--line);min-height:62px;word-break:break-all}
 .expr mark{background:rgba(var(--k10),.25);color:inherit;border-radius:6px;padding:0 4px;box-shadow:inset 0 -2px 0 rgba(var(--k10),.7)}
 .expr .done{color:var(--cyan)}
+.tuo-rule{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px}
+.tuo-rule span{padding:4px 11px;border-radius:999px;border:1px solid var(--line2);font-size:13.5px;color:var(--muted);background:var(--panel2);transition:background .25s,color .25s,border-color .25s}
+.tuo-rule span:last-child{margin-left:6px}
+.tuo-rule span.on{color:var(--text);border-color:var(--gold);background:rgba(var(--k10),.22);font-weight:700}
+.tuo-rule i{font-style:normal;color:var(--muted)}
+.tuo{padding:6px 16px;border-radius:12px;background:rgb(var(--k51));border:1px solid var(--line);overflow-x:auto}
+.tuo-l{display:flex;flex-wrap:wrap;align-items:center;gap:2px 18px;padding:10px 0;border-bottom:1px dashed var(--line2)}
+.tuo-l:last-child{border-bottom:0}
+.tuo-l.new{animation:hintIn .35s ease-out}
+.tuo-e{font-size:22px;font-weight:600;white-space:nowrap;line-height:1.5}
+.tuo-e .eqs{display:inline-block;width:1.3em;color:var(--muted)}
+.tuo-u{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top}
+.tuo-u>span{border-bottom:2.5px solid var(--gold);padding:0 3px;line-height:1.4}
+.tuo-u small{font-size:15px;color:var(--gold);font-weight:700;line-height:1.3}
+.tuo-n{font-size:14px;color:var(--muted);line-height:1.6}
+.tuo-n b{color:var(--text)}
+.tuo-fin{color:var(--green)!important;font-size:15px}
+.opb{font:inherit;min-width:1.7em;margin:0 1px;padding:0 6px;border-radius:9px;border:2px dashed var(--cyan);background:rgba(var(--k8),.08);color:var(--cyan);cursor:pointer;line-height:1.35}
+.opb:hover,.opb:focus-visible{background:rgba(var(--k8),.2);border-style:solid;outline:none}
+.opb.no{border-color:var(--red);color:var(--red);background:rgba(var(--k12),.1);animation:opShake .4s}
+@keyframes opShake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.tuo-msg{min-height:26px;margin-top:10px;font-size:15px;line-height:1.7}
+.tuo-msg.ok{color:var(--green)} .tuo-msg.bad{color:var(--red)}
+.tuo-msg b{color:inherit}
+.keypad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px;max-width:420px}
+.keypad .key{min-height:42px;padding:0;font-size:18px;font-weight:600;justify-content:center}
+.keypad .key.op{color:var(--cyan);font-size:20px}
+.keypad .key.primary{font-size:14.5px}
+.keypad .key[data-k="清空"]{font-size:14.5px}
 .steplog{margin:8px 0 0;padding-left:22px;font-size:14px;color:var(--muted)}
 .steplog li{margin:2px 0}
 .steplog b{color:var(--text)}
@@ -282,7 +314,7 @@ html:not([data-theme="dark"]) .theme-btn{background:#fff}
 .bar i.shine{animation:barShine 1s ease-out}
 .snd{min-width:40px}
 .theme-btn{white-space:nowrap}
-@media (prefers-reduced-motion:reduce){.q.win,.opt.right.pop,.opt.right.pop .k,.fb.ok,.bar i.shine,.pvdot{animation:none;transition:none}}
+@media (prefers-reduced-motion:reduce){.q.win,.opt.right.pop,.opt.right.pop .k,.fb.ok,.bar i.shine,.pvdot,.tuo-l.new,.opb.no{animation:none;transition:none}}
 footer{max-width:1420px;margin:auto;padding:0 24px 40px;color:var(--dim);font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 footer a{display:inline-flex;align-items:center;color:var(--muted)}
 @media (max-width:720px){
@@ -314,7 +346,7 @@ footer a{display:inline-flex;align-items:center;color:var(--muted)}
   .qprog{min-width:0;flex-basis:100%}
   .stats{gap:4px 10px;flex-wrap:wrap}
   .qbody .opts,.qbody .qact{margin-top:0}
-  .expr{font-size:18px}
+  .expr{font-size:18px} .tuo-e{font-size:19px} .tuo{padding:4px 10px}
   .pv td{font-size:20px;height:46px}
   .pv th{font-size:10.5px}
 }
@@ -359,7 +391,7 @@ footer a{display:inline-flex;align-items:center;color:var(--muted)}
   <details class="card map" id="map" open>
     <summary class="map-h">
       <span class="lesson-ico">🗺️</span>
-      <span class="lesson-tt"><b>知识地图 · 9 个模块</b><small>建议从上往下按顺序学。每个模块都有：图文讲解 → 动手实验 → 6 道闯关题<span class="lesson-more">。进度条表示该模块“第一次就做对”的题数。</span></small></span>
+      <span class="lesson-tt"><b>知识地图 · 9 个模块</b><small>婷菲，建议从上往下按顺序学。每个模块都有：图文讲解 → 动手实验 → 6 道闯关题<span class="lesson-more">。进度条表示该模块“第一次就做对”的题数。</span></small></span>
       <span class="pill strong" id="mapProg"></span>
     </summary>
     <div class="mods" id="mods"></div>
@@ -552,6 +584,26 @@ function balanceSVG(cx, cy, len, tilt, left = '', right = '') {
     pan(lx, ly) + pan(rx, ry) + `<g transform="translate(${F(lx)},${F(ly + 34)})">${left}</g><g transform="translate(${F(rx)},${F(ry + 34)})">${right}</g>`;
 }
 
+/* ===== 给婷菲的鼓励语（只写名，不写姓：页面是公开的） ===== */
+const NAME = '婷菲';
+const CHEER = [
+  NAME + '，答对啦！这题被你拿捏得死死的 😎',
+  NAME + '一出手，题目连夜收拾行李跑路了 🏃',
+  '答对！' + NAME + '的脑细胞今天集体加班，记得给它们发奖金 🧠',
+  NAME + '：就这？　题目：呜呜呜我太难了 😭',
+  '漂亮！' + NAME + '这一题做得比奶茶还丝滑 🧋',
+  NAME + '答对了！计算器看了都说：要不你来当我吧 🧮',
+  NAME + '，你是不是偷偷练过？这么快就对了 👀',
+  '答对 +1！' + NAME + '离“数学小霸王”又近了一步 ⭐',
+  '稳！' + NAME + '的数学雷达一扫，答案无处可藏 📡',
+  '叮咚～' + NAME + '的正确答案已送达，请老师签收 📦',
+  NAME + '又打败一道题！经验值 +10，等级蹭蹭往上涨 🎮',
+  '这题在' + NAME + '面前，就像一块没设防的小蛋糕 🍰',
+];
+let lastCheer = -1;
+const cheer = () => { let i; do i = Math.random() * CHEER.length | 0; while (i === lastCheer && CHEER.length > 1); lastCheer = i; return CHEER[i]; };
+const STREAK_CHEER = { 3: NAME + '连对 3 题，手感火热，小心把题库烧穿 🔥', 5: '连对 5 题！' + NAME + '今天是开了挂吗 🚀', 8: '连对 8 题！建议数学课代表的位置给' + NAME + '留着 👑' };
+
 /* ================= 模块 1：整数运算与运算定律 ================= */
 (() => {
 /* 面积图：a×(b+c) */
@@ -650,13 +702,17 @@ MODS.push({
   ],
   lab: {
     build(stack, side) {
-      stack.innerHTML = `<div class="card labcard"><h3>① 乘法分配律：面积图</h3><p class="sub2">长方形宽 a，长分成 b、c 两段。拖动右侧滑块，看两种算法是不是永远相等。</p><div id="m1Area"></div><div class="eqn" id="m1Eq"></div></div>
-        <div class="card labcard"><h3>② 运算顺序：一步一步算</h3><p class="sub2">选一道算式，或者自己输入。黄色高亮的部分就是<b>下一步要先算</b>的。</p>
+      stack.innerHTML = `<div class="card labcard"><h3>① 乘法分配律：面积图</h3><p class="sub2">长方形宽 a，长分成 b、c 两段。拖动<span class="where"></span>「面积图参数」里的滑块，看两种算法是不是永远相等。</p><div id="m1Area"></div><div class="eqn" id="m1Eq"></div></div>
+        <div class="card labcard"><h3>② 运算顺序：像作业本上那样一行一行算</h3>
+          <p class="sub2">这就是课本上的<b>脱式计算</b>。在最下面一行里，<b>点一个符号</b>（+ − × ÷），选你觉得<b>应该先算</b>的那一步。选对了就自动往下写一行，选错了会告诉你为什么。不会选就点“告诉我”。</p>
+          <div class="tuo-rule" id="m1Rule"><span>① 有括号，先算括号里</span><i>→</i><span>② 再算 × ÷</span><i>→</i><span>③ 最后算 + −</span><span>同一级：从左往右</span></div>
+          <div class="tuo" id="m1Expr"></div>
+          <div class="tuo-msg" id="m1Msg"></div>
+          <div class="row" style="margin-top:6px"><button class="btn primary" id="m1Next">告诉我下一步</button><button class="btn" id="m1Restart">重来</button></div>
+          <div class="sub2" style="margin:14px 0 6px">换一道算式：</div>
           <div class="seg" id="m1Pre">${PRESETS.map((p, i) => `<button class="btn" data-i="${i}">${p}</button>`).join('')}</div>
-          <div class="row" style="margin:8px 0"><input class="txtin" id="m1In" placeholder="自己输入，如 (36 + 64) ÷ 4 × 3" style="flex:1;min-width:180px"><button class="btn" id="m1Go">用这个算式</button></div>
-          <div class="expr" id="m1Expr"></div>
-          <div class="row" style="margin-top:8px"><button class="btn primary" id="m1Next">下一步</button><button class="btn" id="m1Restart">重来</button><span class="note" id="m1Msg" style="margin:0"></span></div>
-          <ol class="steplog" id="m1Log"></ol></div>`;
+          <div class="row" style="margin:8px 0 0"><input class="txtin" id="m1In" inputmode="none" autocomplete="off" placeholder="点下面的按键输入，如 (36 + 64) ÷ 4 × 3" style="flex:1;min-width:180px"><button class="btn" id="m1Go">用这个算式</button></div>
+          <div class="keypad" id="m1Keys">${['7', '8', '9', '÷', '(', '4', '5', '6', '×', ')', '1', '2', '3', '−', '⌫', '0', '.', '清空', '+', '算这个'].map(k => `<button type="button" class="btn key${'÷×−+()'.includes(k) ? ' op' : ''}${k === '算这个' ? ' primary' : ''}" data-k="${k}">${k}</button>`).join('')}</div></div>`;
       side.innerHTML = `<div class="card-h"><h3>面积图参数</h3></div>
         <div class="ctl"><label class="ctl-h" for="m1a"><span>宽 a</span><b id="m1oa"></b></label><input type="range" id="m1a" min="1" max="8" step="1" value="3"></div>
         <div class="ctl"><label class="ctl-h" for="m1b"><span>第一段 b</span><b id="m1ob"></b></label><input type="range" id="m1b" min="1" max="12" step="1" value="6"></div>
@@ -670,33 +726,95 @@ MODS.push({
         $('#m1Eq').innerHTML = `${a} × (<span class="c1">${b}</span> + <span class="c2">${c}</span>) = ${a} × ${b + c} = <b>${a * (b + c)}</b><small>${a} × <span class="c1">${b}</span> + ${a} × <span class="c2">${c}</span> = ${a * b} + ${a * c} = <b>${a * b + a * c}</b>　✓ 两边相等</small>`;
       };
       [A, B, C].forEach(r => r.addEventListener('input', draw)); draw();
-      let toks = null, src = '';
-      const show = () => {
+      let toks = null, src = '', hist = [];
+      const isMD = o => o === '×' || o === '÷';
+      const scopeOf = t => { const c = t.indexOf(')'); return c >= 0 ? { l: t.lastIndexOf('(', c) + 1, r: c, par: true } : { l: 0, r: t.length, par: false }; };
+      const lit = ids => $$('#m1Rule span').forEach((s, j) => s.classList.toggle('on', ids.includes(j)));
+      const msg = (s, c = '') => { const m = $('#m1Msg'); m.className = 'tuo-msg ' + c; m.innerHTML = s; };
+      const reason = (t, i) => {
+        const { l, r, par } = scopeOf(t), op = t[i], ops = t.slice(l, r).filter(x => typeof x === 'string');
+        const parts = [], ids = [];
+        if (par) { parts.push('有括号，先算括号里面的'); ids.push(0); }
+        if (isMD(op)) { if (ops.some(o => !isMD(o))) parts.push('先算乘除，后算加减'); ids.push(1); } else ids.push(2);
+        if (ops.filter(o => isMD(o) === isMD(op)).length > 1) { parts.push('同一级，从左往右'); ids.push(3); }
+        if (!parts.length) parts.push(t.length === 3 ? '只剩最后一步' : isMD(op) ? '只有乘除，直接算' : '只剩加减，直接算');
+        return { text: parts.join('；'), ids };
+      };
+      const wrong = (t, i, k) => {
+        const { l, r } = scopeOf(t);
+        if (k < l || k >= r) {
+          let d = 0; for (let j = 0; j < k; j++) d += t[j] === '(' ? 1 : t[j] === ')' ? -1 : 0;
+          return d > 0 ? { text: '它也在括号里，但要先算<b>左边的、最里面的</b>那个括号。', ids: [0] } : { text: '有括号！要先算<b>括号里面的</b>，括号外面的先等一等。', ids: [0] };
+        }
+        if (isMD(t[i]) && !isMD(t[k])) return { text: `${t[k]} 是加减，可是这里还有 × 或 ÷：要<b>先算乘除，后算加减</b>。`, ids: [1, 2] };
+        return { text: '它们是同一级，要<b>从左往右</b>，先算左边的那个。', ids: [3] };
+      };
+      const tokHtml = (t, mark, cur) => {
+        let s = '';
+        t.forEach((x, k) => {
+          let h = typeof x === 'number' ? showN(x) : x;
+          if (cur && '+−×÷'.includes(x)) h = `<button class="opb" data-k="${k}" aria-label="先算这个 ${x}">${x}</button>`;
+          s += k && x !== ')' && t[k - 1] !== '(' ? ' ' : '';
+          if (mark && k === mark.i - 1) s += '<span class="tuo-u"><span>';
+          s += h;
+          if (mark && k === mark.i + 1) s += `</span><small>${showN(mark.v)}</small></span>`;
+        });
+        return s;
+      };
+      const line = (t, j, mark, note, cur) => `<div class="tuo-l${cur ? ' cur' : ''}"><div class="tuo-e"><span class="eqs">${j ? '=' : ''}</span>${tokHtml(t, mark, cur)}</div><div class="tuo-n">${note}</div></div>`;
+      const show = fresh => {
         const box = $('#m1Expr');
         if (!toks) { box.textContent = '—'; return; }
-        if (toks.length === 1) { box.innerHTML = `<span class="done">= ${showN(toks[0])}</span>`; $('#m1Next').disabled = true; return; }
+        const done = toks.length === 1;
+        box.innerHTML = hist.map((st, j) => line(st.t, j, st, `<b>第 ${j + 1} 步</b>　${st.why}：${showN(st.a)} ${st.op} ${showN(st.b)} = <b>${showN(st.v)}</b>${Number.isInteger(st.v) ? '' : '（不是整数，保留小数）'}`, false)).join('') +
+          line(toks, hist.length, null, done ? `<b class="tuo-fin">✓ 算完了，结果是 ${showN(toks[0])}</b>` : '👆 点一个符号：下一步先算哪个？', !done);
+        if (fresh) box.lastElementChild.classList.add('new');
+        $('#m1Next').disabled = done;
+        $$('#m1Expr .opb').forEach(b => b.addEventListener('click', () => pick(+b.dataset.k, b)));
+      };
+      const step = () => {
+        const i = nextOp(toks), a = toks[i - 1], op = toks[i], b = toks[i + 1];
+        if (op === '÷' && b === 0) { msg('⚠ 0 不能作除数，这道算式算不下去。', 'bad'); return null; }
+        const v = calc(a, op, b), r = reason(toks, i);
+        hist.push({ t: toks.slice(), i, v, a, op, b, why: r.text });
+        lit(r.ids); toks.splice(i - 1, 3, v); normalize(toks); show(true);
+        return hist[hist.length - 1];
+      };
+      const finish = () => toks.length === 1 ? `　🎉 全部算完，结果是 <b>${showN(toks[0])}</b>。${NAME}这脱式写得，老师看了都想盖个“优”章 💮` : '';
+      const pick = (k, btn) => {
         const i = nextOp(toks);
-        box.innerHTML = toks.map((t, k) => { const s = typeof t === 'number' ? showN(t) : t; return k === i - 1 ? `<mark>${s}` : k === i + 1 ? `${s}</mark>` : s; }).join(' ').replace(/\( /g, '(').replace(/ \)/g, ')');
-        $('#m1Next').disabled = false;
+        if (k === i) { const st = step(); if (st) msg(`✓ ${NAME}选对了！${st.why}。${finish()}`, 'ok'); return; }
+        const w = wrong(toks, i, k); lit(w.ids);
+        msg(`✗ 先别算这个 ${toks[k]}。${w.text}`, 'bad');
+        btn.classList.remove('no'); void btn.offsetWidth; btn.classList.add('no');
       };
       const load = s => {
-        try { toks = normalize(tokenize(s)); src = s; $('#m1Msg').textContent = ''; $('#m1Log').innerHTML = ''; }
-        catch (e) { $('#m1Msg').textContent = '⚠ ' + e.message; return; }
-        show();
+        let t; try { t = normalize(tokenize(s)); } catch (e) { msg('⚠ ' + e.message, 'bad'); return; }
+        toks = t; src = s; hist = []; lit([]); msg(''); show();
       };
       $('#m1Next').addEventListener('click', () => {
         if (!toks || toks.length === 1) return;
-        const i = nextOp(toks), a = toks[i - 1], op = toks[i], b = toks[i + 1];
-        if (op === '÷' && b === 0) { $('#m1Msg').textContent = '⚠ 0 不能作除数'; return; }
-        const v = calc(a, op, b);
-        const why = toks.includes('(') && toks.indexOf(')') > i && toks.lastIndexOf('(', toks.indexOf(')')) < i ? '括号里先算' : (op === '×' || op === '÷') ? '先算乘除' : '最后算加减';
-        $('#m1Log').insertAdjacentHTML('beforeend', `<li><b>${showN(a)} ${op} ${showN(b)} = ${showN(v)}</b>（${why}）${Number.isInteger(v) ? '' : '　结果不是整数，保留了小数'}</li>`);
-        toks.splice(i - 1, 3, v); normalize(toks); show();
+        const st = step(); if (st) msg(`下一步先算 ${showN(st.a)} ${st.op} ${showN(st.b)}，因为：${st.why}。${finish()}`);
       });
       $('#m1Restart').addEventListener('click', () => load(src));
       $$('#m1Pre .btn').forEach(b => b.addEventListener('click', () => { $$('#m1Pre .btn').forEach(x => x.classList.toggle('on', x === b)); load(PRESETS[b.dataset.i]); }));
       $('#m1Go').addEventListener('click', () => { $$('#m1Pre .btn').forEach(x => x.classList.remove('on')); load($('#m1In').value); });
       $('#m1In').addEventListener('keydown', e => { if (e.key === 'Enter') $('#m1Go').click(); });
+      $$('#m1Keys .key').forEach(btn => btn.addEventListener('click', () => {
+        const inp = $('#m1In'), k = btn.dataset.k;
+        if (k === '算这个') { $('#m1Go').click(); return; }
+        // 先去掉空格，按“第几个字符”插入或删除，再统一在运算符两边加空格
+        const raw = inp.value.replace(/\s+/g, ''), cnt = s => s.replace(/\s+/g, '').length;
+        let a = cnt(inp.value.slice(0, inp.selectionStart ?? inp.value.length)), z = cnt(inp.value.slice(0, inp.selectionEnd ?? inp.value.length));
+        let s;
+        if (k === '清空') { s = ''; a = 0; }
+        else if (k === '⌫') { if (a === z && a > 0) a--; s = raw.slice(0, a) + raw.slice(z); }
+        else { s = raw.slice(0, a) + k + raw.slice(z); a++; }
+        inp.value = s.replace(/([÷×−+])/g, ' $1 ').replace(/ +/g, ' ').trim();
+        let pos = 0; for (let n = 0; n < a; pos++) if (inp.value[pos] !== ' ') n++;
+        if (inp.value[pos] === ' ' && '÷×−+'.includes(inp.value[pos - 1])) pos++;
+        inp.setSelectionRange(pos, pos);
+      }));
       $('#m1Pre .btn').click();
       return {
         order() { $('#m1Pre .btn').click(); $('#m1Expr').scrollIntoView({ behavior: 'smooth', block: 'center' }); },
@@ -840,10 +958,10 @@ MODS.push({
   ],
   lab: {
     build(stack, side) {
-      stack.innerHTML = `<div class="card labcard"><h3>① 数位表：小数点怎么跑</h3><p class="sub2">点右边的按钮乘或除以 10、100、1000，看<b>红色小数点</b>往哪边移、移几位。金色的 0 是位数不够时补上的。</p>
+      stack.innerHTML = `<div class="card labcard"><h3>① 数位表：小数点怎么跑</h3><p class="sub2">点<span class="where"></span>「操作」里的按钮，乘或除以 10、100、1000，看<b>红色小数点</b>往哪边移、移几位。金色的 0 是位数不够时补上的。</p>
           <div class="pvwrap"><table class="pv"><thead><tr>${PV.map(n => `<th>${n}</th>`).join('')}</tr></thead><tbody><tr id="m2Row"></tr></tbody></table><i class="pvdot" id="m2Dot"></i></div>
           <div class="eqn" id="m2Eq"></div></div>
-        <div class="card labcard"><h3>② 百格图：小数有多大</h3><p class="sub2">一个大方块代表 1，每一小格是 0.01。拖动滑块，或者用上面的按钮改变这个数。</p><div id="m2Grid"></div></div>`;
+        <div class="card labcard"><h3>② 百格图：小数有多大</h3><p class="sub2">一个大方块代表 1，每一小格是 0.01。拖动<span class="where2"></span>的滑块，或者点 ×10、÷10 这些按钮改变这个数。</p><div id="m2Grid"></div></div>`;
       side.innerHTML = `<div class="card-h"><h3>操作</h3></div>
         <div class="ctl"><label class="ctl-h" for="m2v"><span>选一个小数</span><b id="m2ov"></b></label><input type="range" id="m2v" min="1" max="399" step="1" value="205"></div>
         <div class="seg">${[['×10', 1], ['×100', 2], ['×1000', 3]].map(([s, k]) => `<button class="btn" data-k="${k}">${s}</button>`).join('')}</div>
@@ -1192,7 +1310,7 @@ MODS.push({
   ],
   lab: {
     build(stack, side) {
-      stack.innerHTML = `<div class="card labcard"><h3>分数条实验台</h3><p class="sub2">调两个分数的分子、分母，看谁大、怎样通分、加起来是多少。打开“通分”，两条会被切成一样大的小格。</p><div id="m4Bars"></div><div class="eqn" id="m4Eq"></div></div>`;
+      stack.innerHTML = `<div class="card labcard"><h3>分数条实验台</h3><p class="sub2">点<span class="where"></span>的 + − 按钮，调两个分数的分子、分母，看谁大、怎样通分、加起来是多少。打开“通分”，两条会被切成一样大的小格。</p><div id="m4Bars"></div><div class="eqn" id="m4Eq"></div></div>`;
       const step = (id, lab) => `<div class="ctl-h" style="margin-top:6px"><span>${lab}</span><span class="row"><button class="btn" data-s="${id}" data-d="-1">−</button><b id="o${id}" style="min-width:26px;text-align:center"></b><button class="btn" data-s="${id}" data-d="1">+</button></span></div>`;
       side.innerHTML = `<div class="card-h"><h3>分数 A（青色）</h3></div>${step('n1', '分子')}${step('d1', '分母')}<div class="sep"></div>
         <div class="card-h"><h3>分数 B（橙色）</h3></div>${step('n2', '分子')}${step('d2', '分母')}<div class="sep"></div>
@@ -1345,8 +1463,8 @@ MODS.push({
   ],
   lab: {
     build(stack, side) {
-      stack.innerHTML = `<div class="card labcard"><h3>① 按比分配</h3><p class="sub2">把总数分成 a + b 份，青色拿 a 份，橙色拿 b 份。</p><div id="m5Seg"></div><div class="eqn" id="m5SegEq"></div></div>
-        <div class="card labcard"><h3>② 百分数和折扣</h3><p class="sub2">一个大方块是 100%，每一小格是 1%。</p><div id="m5Pct"></div><div class="eqn" id="m5PctEq"></div></div>`;
+      stack.innerHTML = `<div class="card labcard"><h3>① 按比分配</h3><p class="sub2">把总数分成 a + b 份，青色拿 a 份，橙色拿 b 份。拖<span class="where"></span>的滑块试试。</p><div id="m5Seg"></div><div class="eqn" id="m5SegEq"></div></div>
+        <div class="card labcard"><h3>② 百分数和折扣</h3><p class="sub2">一个大方块是 100%，每一小格是 1%。拖<span class="where2"></span>的滑块改百分数和原价。</p><div id="m5Pct"></div><div class="eqn" id="m5PctEq"></div></div>`;
       const sl = (id, lab, min, max, v) => `<div class="ctl"><label class="ctl-h" for="${id}"><span>${lab}</span><b id="o${id}"></b></label><input type="range" id="${id}" min="${min}" max="${max}" value="${v}"></div>`;
       side.innerHTML = `<div class="card-h"><h3>按比分配</h3></div>${sl('m5t', '总数', 6, 120, 35)}${sl('m5a', '比的前项 a', 1, 9, 3)}${sl('m5b', '比的后项 b', 1, 9, 4)}<div class="sep"></div>
         <div class="card-h"><h3>百分数</h3></div>${sl('m5p', '百分数', 0, 100, 80)}${sl('m5o', '原价（元）', 50, 500, 200)}<p class="note">80% 就是“八折”，85% 就是“八五折”。</p>`;
@@ -1483,8 +1601,8 @@ MODS.push({
   ],
   lab: {
     build(stack, side) {
-      stack.innerHTML = `<div class="card labcard"><h3>① 天平解方程</h3><p class="sub2">橙色盒子里装着 x 克，青色小块每个 1 克。用右侧按钮对<b>两边同时</b>操作，让左边只剩一个 x。</p><div id="m6Bal"></div><div class="eqn" id="m6Eq"></div><ol class="steplog" id="m6Log"></ol></div>
-        <div class="card labcard"><h3>② 数轴：正数和负数</h3><p class="sub2">拖动右侧的滑块移动 A、B 两点，看谁大、相距多远。</p><div id="m6Line"></div><div class="eqn" id="m6LineEq"></div></div>`;
+      stack.innerHTML = `<div class="card labcard"><h3>① 天平解方程</h3><p class="sub2">橙色盒子里装着 x 克，青色小块每个 1 克。用<span class="where"></span>的按钮对<b>两边同时</b>操作，让左边只剩一个 x。</p><div id="m6Bal"></div><div class="eqn" id="m6Eq"></div><ol class="steplog" id="m6Log"></ol></div>
+        <div class="card labcard"><h3>② 数轴：正数和负数</h3><p class="sub2">拖动<span class="where2"></span>「数轴」里的滑块，移动 A、B 两点，看谁大、相距多远。</p><div id="m6Line"></div><div class="eqn" id="m6LineEq"></div></div>`;
       side.innerHTML = `<div class="card-h"><h3>选一个方程</h3></div><div class="seg" id="m6Pre"></div>
         <div class="seg"><button class="btn" id="m6Sub">两边各拿走 1 克</button><button class="btn" id="m6Div">两边平均分，只留 1 份</button></div>
         <div class="seg"><button class="btn" id="m6Bad">只拿左边 1 克（试试会怎样）</button><button class="btn" id="m6Reset">重来</button></div><div class="sep"></div>
@@ -1666,17 +1784,17 @@ MODS.push({
             g += poly([[s, 0], [a, 0], [a + s, h], [s, h]].map(S), 'f1') + (t > 0 ? poly([[0, 0], [s, 0], [s, h]].map(S), 'dash') : '') + poly(tri.map(S), 'f2') + ln(...S([s, 0]), ...S([s, h]), 'dash');
             g += dim(...S([s, 0]), ...S([a + s, 0]), `底 ${a}`, 18) + dim(...S([a + s, 0]), ...S([a + s, h]), `高 ${h}`, 16);
             eq = `平行四边形面积 = 底 × 高 = ${a} × ${h} = <b class="c1">${a * h}</b><small>${t < 1 ? '把橙色三角形沿着底平移过去……' : '拼成了长方形：长 = 原来的底，宽 = 原来的高，面积没有变'}</small>`;
-            hint = '沿着高剪下橙色三角形，向右平移，就拼成一个长方形。';
+            hint = '沿着高剪下橙色三角形，向右平移，就拼成一个长方形。拖动“转化进度”或点“▶ 播放转化过程”看看。';
           } else if (shape === 'tri') {
             const p = a * .35, T = [[0, 0], [a, 0], [p, h]], M = [(a + p) / 2, h / 2], cp = T.map(q => rot(q, M, PI * t));
             g += poly(T.map(S), 'f1') + poly(cp.map(S), 'f2') + ln(...S([p, 0]), ...S([p, h]), 'dash') + dim(...S([0, 0]), ...S([a, 0]), `底 ${a}`, 18) + tx(S([p, h / 2])[0] + 6, S([p, h / 2])[1], `高 ${h}`, 't sm', 'start');
             eq = `三角形面积 = 底 × 高 ÷ 2 = ${a} × ${h} ÷ 2 = <b class="c1">${fmt(a * h / 2, 1)}</b><small>${t < 1 ? '再拿一个一模一样的三角形，绕着一条边的中点旋转……' : `两个三角形拼成平行四边形（${a} × ${h} = ${a * h}），一个三角形是它的一半`}</small>`;
-            hint = '复制一个一样的三角形（橙色），旋转 180° 拼上去，就得到平行四边形。';
+            hint = '复制一个一样的三角形（橙色），旋转 180° 拼上去，就得到平行四边形。拖动“转化进度”或点“▶ 播放转化过程”看看。';
           } else {
             const q = (a - b) / 2, T = [[0, 0], [a, 0], [q + b, h], [q, h]], M = [(a + q + b) / 2, h / 2], cp = T.map(z => rot(z, M, PI * t));
             g += poly(T.map(S), 'f1') + poly(cp.map(S), 'f2') + dim(...S([0, 0]), ...S([a, 0]), `下底 ${a}`, 18) + dim(...S([q, h]), ...S([q + b, h]), `上底 ${b}`, -14) + ln(...S([q, 0]), ...S([q, h]), 'dash') + tx(S([q, h / 2])[0] - 6, S([q, h / 2])[1], `高 ${h}`, 't sm', 'end');
             eq = `梯形面积 = (上底 + 下底) × 高 ÷ 2 = (${b} + ${a}) × ${h} ÷ 2 = <b class="c1">${fmt((a + b) * h / 2, 1)}</b><small>${t < 1 ? '复制一个一样的梯形，旋转后拼上去……' : `拼成的平行四边形底 = ${a} + ${b} = ${a + b}，面积 ${(a + b) * h}，梯形是它的一半`}</small>`;
-            hint = '复制一个一样的梯形（橙色），旋转 180° 拼上去，底变成“上底 + 下底”。';
+            hint = '复制一个一样的梯形（橙色），旋转 180° 拼上去，底变成“上底 + 下底”。拖动“转化进度”或点“▶ 播放转化过程”看看。';
           }
         } else {
           const u = Math.min(24, 360 / (PI * r)), R = r * u, cx0 = 220, cy0 = 150, al = TAU / n, s = TAU * R / n, X0 = cx0 - PI * R / 2 - s / 4, Yt = cy0 - R / 2;
@@ -1986,8 +2104,8 @@ MODS.push({
   ],
   lab: {
     build(stack, side) {
-      stack.innerHTML = `<div class="card labcard"><h3>① 鸡兔同笼：假设法</h3><p class="sub2">先假设全是鸡，再一只一只把鸡换成兔，看脚数怎么变。</p><div id="m9Cage"></div><div class="eqn" id="m9CageEq"></div></div>
-        <div class="card labcard"><h3>② 植树问题</h3><p class="sub2">改变路长、间距和种法，数一数树和间隔。</p><div id="m9Tree"></div><div class="eqn" id="m9TreeEq"></div></div>`;
+      stack.innerHTML = `<div class="card labcard"><h3>① 鸡兔同笼：假设法</h3><p class="sub2">先假设全是鸡，再一只一只把鸡换成兔，看脚数怎么变。先在<span class="where"></span>选一道题，再点按钮一步一步来。</p><div id="m9Cage"></div><div class="eqn" id="m9CageEq"></div></div>
+        <div class="card labcard"><h3>② 植树问题</h3><p class="sub2">拖<span class="where2"></span>的滑块改路长和间隔，点按钮换种法，数一数有几棵树、几个间隔。</p><div id="m9Tree"></div><div class="eqn" id="m9TreeEq"></div></div>`;
       side.innerHTML = `<div class="card-h"><h3>鸡兔同笼</h3></div><div class="seg" id="m9Pre"></div>
         <div class="seg"><button class="btn" id="m9All">① 假设全是鸡</button><button class="btn" id="m9One">② 换 1 只兔</button><button class="btn" id="m9Fin">一步换完</button></div><div class="sep"></div>
         <div class="card-h"><h3>植树</h3></div>
@@ -2151,9 +2269,18 @@ function selectModule(id) {
   $('#bNext').onclick = () => selectModule(MODS[idx + 1].id);
   buildLesson(m);
   $('#rules').innerHTML = m.rules;
+  $('aside.side').prepend($('#labSide')); // 先放回右栏，避免重建实验时被清掉
   labActs = m.lab.build($('#labStack'), $('#labSide')) || {};
+  placeSide();
   $('#bGoQ').textContent = `去做「${SHORT[id]}」闯关题 →`;
 }
+/* 窄屏时把调节面板放到第一个实验卡片正下方，图和滑块挨在一起 */
+const NARROW = matchMedia('(max-width:1060px)');
+function placeSide() {
+  const side = $('#labSide'), first = $('#labStack > .card');
+  if (NARROW.matches && first) first.after(side); else $('aside.side').prepend(side);
+}
+NARROW.addEventListener('change', placeSide);
 function buildLesson(m) {
   $('#lessonTitle').textContent = '课程讲解：' + m.name;
   $('#lessonSub').innerHTML = `${m.lesson.length} 个小节 · 每节先看生活例子，再学知识点<span class="lesson-more">　看不懂实验时先点开这里，带 ▶ 的按钮能一键到下面的实验里试一试</span>`;
@@ -2342,7 +2469,7 @@ function updateProgress() {
 function statusText(id) { const s = rec[id]; return s === 'ok' ? ['已做对', 'ok'] : s === 'redo' ? ['待重做', 'redo'] : ['未做', '']; }
 function showDone() {
   const m = qFilter === 'all' ? null : modOf(qFilter), idx = m ? MODS.indexOf(m) : -1, next = m && MODS[idx + 1];
-  $('#qList').innerHTML = `<div class="card done"><h2>🎉 ${m ? `「${m.name}」${m.qs.length} 题` : `全部 ${questionBank.length} 题`}已攻克！</h2><p class="note">${next ? `接着学下一个模块：${next.ico} ${next.name}。` : '可以点“重置全部做题记录”再刷一遍，或者回到学习实验室复习。'}</p>${next ? `<p><button class="btn primary" id="bNextMod">去学「${SHORT[next.id]}」→</button></p>` : ''}</div>`;
+  $('#qList').innerHTML = `<div class="card done"><h2>🎉 ${NAME}太厉害了！${m ? `「${m.name}」${m.qs.length} 题` : `全部 ${questionBank.length} 题`}全部攻克！</h2><p class="note">${next ? `接着学下一个模块：${next.ico} ${next.name}。` : '可以点“重置全部做题记录”再刷一遍，或者回到学习实验室复习。'}</p>${next ? `<p><button class="btn primary" id="bNextMod">去学「${SHORT[next.id]}」→</button></p>` : ''}</div>`;
   if (next) $('#bNextMod').onclick = () => { selectModule(next.id); setView('lab'); };
   window.scrollTo(0, 0);
 }
@@ -2414,13 +2541,13 @@ function renderQ(q, no) {
       if (first) setStatus('ok');
       const allDone = first && scopeQs().every(item => rec[item.id] === 'ok');
       if (allDone) { showDone(); $('#qList').append(el); }
-      if (first) { streak++; fb.innerHTML = `✓ ${m.praise[Math.random() * m.praise.length | 0]}` + (streak >= 2 ? `<span class="streak">🔥 连对 ×${streak}</span>` : ''); }
-      else fb.innerHTML = '✓ 改对了！借着提示想明白也很棒。本题仍记为“待重做”，下次再独立做一遍';
+      if (first) { streak++; fb.innerHTML = `✓ ${STREAK_CHEER[streak] || cheer()}` + (streak >= 2 ? `<span class="streak">🔥 连对 ×${streak}</span>` : ''); }
+      else fb.innerHTML = `✓ ${NAME}改对啦！提示只是扶了你一把，路是你自己走完的 👍 这题先记为“待重做”，下次独立做对就算攻克`;
       const right = opts.find(b => +b.dataset.o === q.ans);
       right.classList.add('pop'); el.classList.remove('win'); void el.offsetWidth; el.classList.add('win');
       if (first) { const bar = $('#qBar'); bar.classList.remove('shine'); void bar.offsetWidth; bar.classList.add('shine'); }
       const fxText = { balance: '✓ 两边相等', blocks: '✓ 正好拼满', pie: '✓ 凑成整体 1' }[m.fx];
-      if (allDone) FX.finale(qFilter === 'all' ? `🎉 ${questionBank.length} 题全部攻克！` : `🎉「${SHORT[q.mod]}」全部攻克！`); else FX.correct(right, m.fx, fxText);
+      if (allDone) FX.finale(qFilter === 'all' ? `🎉 ${NAME}把 ${questionBank.length} 题全部攻克啦！` : `🎉 ${NAME}把「${SHORT[q.mod]}」全部攻克啦！`); else FX.correct(right, m.fx, fxText);
       fb.className = 'fb ok';
     } else {
       const bad = opts.find(b => +b.dataset.o === chosen);
@@ -2429,9 +2556,9 @@ function renderQ(q, no) {
       wrongs++; peeked = true; streak = 0; setStatus('redo');
       FX.wrong(bad);
       openExp(); showLevel(wrongs);
-      fb.textContent = wrongs === 1 ? '✗ 不对哦。先别急，看看下面的生活联想，再选一次' : '✗ 还不对。又多给了你一条提示，再想想';
+      fb.textContent = wrongs === 1 ? `✗ ${NAME}，这题偷偷挖了个小坑，没关系！先看看下面的生活联想，再选一次` : `✗ 还差一点点！又给${NAME}多送了一条提示，再想想 💪`;
       fb.className = 'fb bad';
-      if (opts.filter(b => !b.disabled).length <= 1) { lock(); revealAns(); fb.textContent = '✗ 错误选项都试过了，正确答案已在下方显示，对照推导再理解一遍'; }
+      if (opts.filter(b => !b.disabled).length <= 1) { lock(); revealAns(); fb.textContent = `✗ 错的选项都被${NAME}排除光了，正确答案在下面，对照推导再看一遍就懂了`; }
     }
   });
   peek.addEventListener('click', () => {

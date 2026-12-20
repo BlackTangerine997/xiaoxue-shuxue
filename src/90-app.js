@@ -51,9 +51,18 @@ function selectModule(id) {
   $('#bNext').onclick = () => selectModule(MODS[idx + 1].id);
   buildLesson(m);
   $('#rules').innerHTML = m.rules;
+  $('aside.side').prepend($('#labSide')); // 先放回右栏，避免重建实验时被清掉
   labActs = m.lab.build($('#labStack'), $('#labSide')) || {};
+  placeSide();
   $('#bGoQ').textContent = `去做「${SHORT[id]}」闯关题 →`;
 }
+/* 窄屏时把调节面板放到第一个实验卡片正下方，图和滑块挨在一起 */
+const NARROW = matchMedia('(max-width:1060px)');
+function placeSide() {
+  const side = $('#labSide'), first = $('#labStack > .card');
+  if (NARROW.matches && first) first.after(side); else $('aside.side').prepend(side);
+}
+NARROW.addEventListener('change', placeSide);
 function buildLesson(m) {
   $('#lessonTitle').textContent = '课程讲解：' + m.name;
   $('#lessonSub').innerHTML = `${m.lesson.length} 个小节 · 每节先看生活例子，再学知识点<span class="lesson-more">　看不懂实验时先点开这里，带 ▶ 的按钮能一键到下面的实验里试一试</span>`;
@@ -242,7 +251,7 @@ function updateProgress() {
 function statusText(id) { const s = rec[id]; return s === 'ok' ? ['已做对', 'ok'] : s === 'redo' ? ['待重做', 'redo'] : ['未做', '']; }
 function showDone() {
   const m = qFilter === 'all' ? null : modOf(qFilter), idx = m ? MODS.indexOf(m) : -1, next = m && MODS[idx + 1];
-  $('#qList').innerHTML = `<div class="card done"><h2>🎉 ${m ? `「${m.name}」${m.qs.length} 题` : `全部 ${questionBank.length} 题`}已攻克！</h2><p class="note">${next ? `接着学下一个模块：${next.ico} ${next.name}。` : '可以点“重置全部做题记录”再刷一遍，或者回到学习实验室复习。'}</p>${next ? `<p><button class="btn primary" id="bNextMod">去学「${SHORT[next.id]}」→</button></p>` : ''}</div>`;
+  $('#qList').innerHTML = `<div class="card done"><h2>🎉 ${NAME}太厉害了！${m ? `「${m.name}」${m.qs.length} 题` : `全部 ${questionBank.length} 题`}全部攻克！</h2><p class="note">${next ? `接着学下一个模块：${next.ico} ${next.name}。` : '可以点“重置全部做题记录”再刷一遍，或者回到学习实验室复习。'}</p>${next ? `<p><button class="btn primary" id="bNextMod">去学「${SHORT[next.id]}」→</button></p>` : ''}</div>`;
   if (next) $('#bNextMod').onclick = () => { selectModule(next.id); setView('lab'); };
   window.scrollTo(0, 0);
 }
@@ -314,13 +323,13 @@ function renderQ(q, no) {
       if (first) setStatus('ok');
       const allDone = first && scopeQs().every(item => rec[item.id] === 'ok');
       if (allDone) { showDone(); $('#qList').append(el); }
-      if (first) { streak++; fb.innerHTML = `✓ ${m.praise[Math.random() * m.praise.length | 0]}` + (streak >= 2 ? `<span class="streak">🔥 连对 ×${streak}</span>` : ''); }
-      else fb.innerHTML = '✓ 改对了！借着提示想明白也很棒。本题仍记为“待重做”，下次再独立做一遍';
+      if (first) { streak++; fb.innerHTML = `✓ ${STREAK_CHEER[streak] || cheer()}` + (streak >= 2 ? `<span class="streak">🔥 连对 ×${streak}</span>` : ''); }
+      else fb.innerHTML = `✓ ${NAME}改对啦！提示只是扶了你一把，路是你自己走完的 👍 这题先记为“待重做”，下次独立做对就算攻克`;
       const right = opts.find(b => +b.dataset.o === q.ans);
       right.classList.add('pop'); el.classList.remove('win'); void el.offsetWidth; el.classList.add('win');
       if (first) { const bar = $('#qBar'); bar.classList.remove('shine'); void bar.offsetWidth; bar.classList.add('shine'); }
       const fxText = { balance: '✓ 两边相等', blocks: '✓ 正好拼满', pie: '✓ 凑成整体 1' }[m.fx];
-      if (allDone) FX.finale(qFilter === 'all' ? `🎉 ${questionBank.length} 题全部攻克！` : `🎉「${SHORT[q.mod]}」全部攻克！`); else FX.correct(right, m.fx, fxText);
+      if (allDone) FX.finale(qFilter === 'all' ? `🎉 ${NAME}把 ${questionBank.length} 题全部攻克啦！` : `🎉 ${NAME}把「${SHORT[q.mod]}」全部攻克啦！`); else FX.correct(right, m.fx, fxText);
       fb.className = 'fb ok';
     } else {
       const bad = opts.find(b => +b.dataset.o === chosen);
@@ -329,9 +338,9 @@ function renderQ(q, no) {
       wrongs++; peeked = true; streak = 0; setStatus('redo');
       FX.wrong(bad);
       openExp(); showLevel(wrongs);
-      fb.textContent = wrongs === 1 ? '✗ 不对哦。先别急，看看下面的生活联想，再选一次' : '✗ 还不对。又多给了你一条提示，再想想';
+      fb.textContent = wrongs === 1 ? `✗ ${NAME}，这题偷偷挖了个小坑，没关系！先看看下面的生活联想，再选一次` : `✗ 还差一点点！又给${NAME}多送了一条提示，再想想 💪`;
       fb.className = 'fb bad';
-      if (opts.filter(b => !b.disabled).length <= 1) { lock(); revealAns(); fb.textContent = '✗ 错误选项都试过了，正确答案已在下方显示，对照推导再理解一遍'; }
+      if (opts.filter(b => !b.disabled).length <= 1) { lock(); revealAns(); fb.textContent = `✗ 错的选项都被${NAME}排除光了，正确答案在下面，对照推导再看一遍就懂了`; }
     }
   });
   peek.addEventListener('click', () => {

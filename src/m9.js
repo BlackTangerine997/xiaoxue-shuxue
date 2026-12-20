@@ -54,8 +54,8 @@ MODS.push({
   ],
   lab: {
     build(stack, side) {
-      stack.innerHTML = `<div class="card labcard"><h3>① 鸡兔同笼：假设法</h3><p class="sub2">先假设全是鸡，再一只一只把鸡换成兔，看脚数怎么变。</p><div id="m9Cage"></div><div class="eqn" id="m9CageEq"></div></div>
-        <div class="card labcard"><h3>② 植树问题</h3><p class="sub2">改变路长、间距和种法，数一数树和间隔。</p><div id="m9Tree"></div><div class="eqn" id="m9TreeEq"></div></div>`;
+      stack.innerHTML = `<div class="card labcard"><h3>① 鸡兔同笼：假设法</h3><p class="sub2">先假设全是鸡，再一只一只把鸡换成兔，看脚数怎么变。先在<span class="where"></span>选一道题，再点按钮一步一步来。</p><div id="m9Cage"></div><div class="eqn" id="m9CageEq"></div></div>
+        <div class="card labcard"><h3>② 植树问题</h3><p class="sub2">拖<span class="where2"></span>的滑块改路长和间隔，点按钮换种法，数一数有几棵树、几个间隔。</p><div id="m9Tree"></div><div class="eqn" id="m9TreeEq"></div></div>`;
       side.innerHTML = `<div class="card-h"><h3>鸡兔同笼</h3></div><div class="seg" id="m9Pre"></div>
         <div class="seg"><button class="btn" id="m9All">① 假设全是鸡</button><button class="btn" id="m9One">② 换 1 只兔</button><button class="btn" id="m9Fin">一步换完</button></div><div class="sep"></div>
         <div class="card-h"><h3>植树</h3></div>

@@ -61,7 +61,7 @@ MODS.push({
   ],
   lab: {
     build(stack, side) {
-      stack.innerHTML = `<div class="card labcard"><h3>分数条实验台</h3><p class="sub2">调两个分数的分子、分母，看谁大、怎样通分、加起来是多少。打开“通分”，两条会被切成一样大的小格。</p><div id="m4Bars"></div><div class="eqn" id="m4Eq"></div></div>`;
+      stack.innerHTML = `<div class="card labcard"><h3>分数条实验台</h3><p class="sub2">点<span class="where"></span>的 + − 按钮，调两个分数的分子、分母，看谁大、怎样通分、加起来是多少。打开“通分”，两条会被切成一样大的小格。</p><div id="m4Bars"></div><div class="eqn" id="m4Eq"></div></div>`;
       const step = (id, lab) => `<div class="ctl-h" style="margin-top:6px"><span>${lab}</span><span class="row"><button class="btn" data-s="${id}" data-d="-1">−</button><b id="o${id}" style="min-width:26px;text-align:center"></b><button class="btn" data-s="${id}" data-d="1">+</button></span></div>`;
       side.innerHTML = `<div class="card-h"><h3>分数 A（青色）</h3></div>${step('n1', '分子')}${step('d1', '分母')}<div class="sep"></div>
         <div class="card-h"><h3>分数 B（橙色）</h3></div>${step('n2', '分子')}${step('d2', '分母')}<div class="sep"></div>

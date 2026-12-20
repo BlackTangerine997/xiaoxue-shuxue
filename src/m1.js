@@ -96,13 +96,17 @@ MODS.push({
   ],
   lab: {
     build(stack, side) {
-      stack.innerHTML = `<div class="card labcard"><h3>① 乘法分配律：面积图</h3><p class="sub2">长方形宽 a，长分成 b、c 两段。拖动右侧滑块，看两种算法是不是永远相等。</p><div id="m1Area"></div><div class="eqn" id="m1Eq"></div></div>
-        <div class="card labcard"><h3>② 运算顺序：一步一步算</h3><p class="sub2">选一道算式，或者自己输入。黄色高亮的部分就是<b>下一步要先算</b>的。</p>
+      stack.innerHTML = `<div class="card labcard"><h3>① 乘法分配律：面积图</h3><p class="sub2">长方形宽 a，长分成 b、c 两段。拖动<span class="where"></span>「面积图参数」里的滑块，看两种算法是不是永远相等。</p><div id="m1Area"></div><div class="eqn" id="m1Eq"></div></div>
+        <div class="card labcard"><h3>② 运算顺序：像作业本上那样一行一行算</h3>
+          <p class="sub2">这就是课本上的<b>脱式计算</b>。在最下面一行里，<b>点一个符号</b>（+ − × ÷），选你觉得<b>应该先算</b>的那一步。选对了就自动往下写一行，选错了会告诉你为什么。不会选就点“告诉我”。</p>
+          <div class="tuo-rule" id="m1Rule"><span>① 有括号，先算括号里</span><i>→</i><span>② 再算 × ÷</span><i>→</i><span>③ 最后算 + −</span><span>同一级：从左往右</span></div>
+          <div class="tuo" id="m1Expr"></div>
+          <div class="tuo-msg" id="m1Msg"></div>
+          <div class="row" style="margin-top:6px"><button class="btn primary" id="m1Next">告诉我下一步</button><button class="btn" id="m1Restart">重来</button></div>
+          <div class="sub2" style="margin:14px 0 6px">换一道算式：</div>
           <div class="seg" id="m1Pre">${PRESETS.map((p, i) => `<button class="btn" data-i="${i}">${p}</button>`).join('')}</div>
-          <div class="row" style="margin:8px 0"><input class="txtin" id="m1In" placeholder="自己输入，如 (36 + 64) ÷ 4 × 3" style="flex:1;min-width:180px"><button class="btn" id="m1Go">用这个算式</button></div>
-          <div class="expr" id="m1Expr"></div>
-          <div class="row" style="margin-top:8px"><button class="btn primary" id="m1Next">下一步</button><button class="btn" id="m1Restart">重来</button><span class="note" id="m1Msg" style="margin:0"></span></div>
-          <ol class="steplog" id="m1Log"></ol></div>`;
+          <div class="row" style="margin:8px 0 0"><input class="txtin" id="m1In" inputmode="none" autocomplete="off" placeholder="点下面的按键输入，如 (36 + 64) ÷ 4 × 3" style="flex:1;min-width:180px"><button class="btn" id="m1Go">用这个算式</button></div>
+          <div class="keypad" id="m1Keys">${['7', '8', '9', '÷', '(', '4', '5', '6', '×', ')', '1', '2', '3', '−', '⌫', '0', '.', '清空', '+', '算这个'].map(k => `<button type="button" class="btn key${'÷×−+()'.includes(k) ? ' op' : ''}${k === '算这个' ? ' primary' : ''}" data-k="${k}">${k}</button>`).join('')}</div></div>`;
       side.innerHTML = `<div class="card-h"><h3>面积图参数</h3></div>
         <div class="ctl"><label class="ctl-h" for="m1a"><span>宽 a</span><b id="m1oa"></b></label><input type="range" id="m1a" min="1" max="8" step="1" value="3"></div>
         <div class="ctl"><label class="ctl-h" for="m1b"><span>第一段 b</span><b id="m1ob"></b></label><input type="range" id="m1b" min="1" max="12" step="1" value="6"></div>
@@ -116,33 +120,95 @@ MODS.push({
         $('#m1Eq').innerHTML = `${a} × (<span class="c1">${b}</span> + <span class="c2">${c}</span>) = ${a} × ${b + c} = <b>${a * (b + c)}</b><small>${a} × <span class="c1">${b}</span> + ${a} × <span class="c2">${c}</span> = ${a * b} + ${a * c} = <b>${a * b + a * c}</b>　✓ 两边相等</small>`;
       };
       [A, B, C].forEach(r => r.addEventListener('input', draw)); draw();
-      let toks = null, src = '';
-      const show = () => {
+      let toks = null, src = '', hist = [];
+      const isMD = o => o === '×' || o === '÷';
+      const scopeOf = t => { const c = t.indexOf(')'); return c >= 0 ? { l: t.lastIndexOf('(', c) + 1, r: c, par: true } : { l: 0, r: t.length, par: false }; };
+      const lit = ids => $$('#m1Rule span').forEach((s, j) => s.classList.toggle('on', ids.includes(j)));
+      const msg = (s, c = '') => { const m = $('#m1Msg'); m.className = 'tuo-msg ' + c; m.innerHTML = s; };
+      const reason = (t, i) => {
+        const { l, r, par } = scopeOf(t), op = t[i], ops = t.slice(l, r).filter(x => typeof x === 'string');
+        const parts = [], ids = [];
+        if (par) { parts.push('有括号，先算括号里面的'); ids.push(0); }
+        if (isMD(op)) { if (ops.some(o => !isMD(o))) parts.push('先算乘除，后算加减'); ids.push(1); } else ids.push(2);
+        if (ops.filter(o => isMD(o) === isMD(op)).length > 1) { parts.push('同一级，从左往右'); ids.push(3); }
+        if (!parts.length) parts.push(t.length === 3 ? '只剩最后一步' : isMD(op) ? '只有乘除，直接算' : '只剩加减，直接算');
+        return { text: parts.join('；'), ids };
+      };
+      const wrong = (t, i, k) => {
+        const { l, r } = scopeOf(t);
+        if (k < l || k >= r) {
+          let d = 0; for (let j = 0; j < k; j++) d += t[j] === '(' ? 1 : t[j] === ')' ? -1 : 0;
+          return d > 0 ? { text: '它也在括号里，但要先算<b>左边的、最里面的</b>那个括号。', ids: [0] } : { text: '有括号！要先算<b>括号里面的</b>，括号外面的先等一等。', ids: [0] };
+        }
+        if (isMD(t[i]) && !isMD(t[k])) return { text: `${t[k]} 是加减，可是这里还有 × 或 ÷：要<b>先算乘除，后算加减</b>。`, ids: [1, 2] };
+        return { text: '它们是同一级，要<b>从左往右</b>，先算左边的那个。', ids: [3] };
+      };
+      const tokHtml = (t, mark, cur) => {
+        let s = '';
+        t.forEach((x, k) => {
+          let h = typeof x === 'number' ? showN(x) : x;
+          if (cur && '+−×÷'.includes(x)) h = `<button class="opb" data-k="${k}" aria-label="先算这个 ${x}">${x}</button>`;
+          s += k && x !== ')' && t[k - 1] !== '(' ? ' ' : '';
+          if (mark && k === mark.i - 1) s += '<span class="tuo-u"><span>';
+          s += h;
+          if (mark && k === mark.i + 1) s += `</span><small>${showN(mark.v)}</small></span>`;
+        });
+        return s;
+      };
+      const line = (t, j, mark, note, cur) => `<div class="tuo-l${cur ? ' cur' : ''}"><div class="tuo-e"><span class="eqs">${j ? '=' : ''}</span>${tokHtml(t, mark, cur)}</div><div class="tuo-n">${note}</div></div>`;
+      const show = fresh => {
         const box = $('#m1Expr');
         if (!toks) { box.textContent = '—'; return; }
-        if (toks.length === 1) { box.innerHTML = `<span class="done">= ${showN(toks[0])}</span>`; $('#m1Next').disabled = true; return; }
+        const done = toks.length === 1;
+        box.innerHTML = hist.map((st, j) => line(st.t, j, st, `<b>第 ${j + 1} 步</b>　${st.why}：${showN(st.a)} ${st.op} ${showN(st.b)} = <b>${showN(st.v)}</b>${Number.isInteger(st.v) ? '' : '（不是整数，保留小数）'}`, false)).join('') +
+          line(toks, hist.length, null, done ? `<b class="tuo-fin">✓ 算完了，结果是 ${showN(toks[0])}</b>` : '👆 点一个符号：下一步先算哪个？', !done);
+        if (fresh) box.lastElementChild.classList.add('new');
+        $('#m1Next').disabled = done;
+        $$('#m1Expr .opb').forEach(b => b.addEventListener('click', () => pick(+b.dataset.k, b)));
+      };
+      const step = () => {
+        const i = nextOp(toks), a = toks[i - 1], op = toks[i], b = toks[i + 1];
+        if (op === '÷' && b === 0) { msg('⚠ 0 不能作除数，这道算式算不下去。', 'bad'); return null; }
+        const v = calc(a, op, b), r = reason(toks, i);
+        hist.push({ t: toks.slice(), i, v, a, op, b, why: r.text });
+        lit(r.ids); toks.splice(i - 1, 3, v); normalize(toks); show(true);
+        return hist[hist.length - 1];
+      };
+      const finish = () => toks.length === 1 ? `　🎉 全部算完，结果是 <b>${showN(toks[0])}</b>。${NAME}这脱式写得，老师看了都想盖个“优”章 💮` : '';
+      const pick = (k, btn) => {
         const i = nextOp(toks);
-        box.innerHTML = toks.map((t, k) => { const s = typeof t === 'number' ? showN(t) : t; return k === i - 1 ? `<mark>${s}` : k === i + 1 ? `${s}</mark>` : s; }).join(' ').replace(/\( /g, '(').replace(/ \)/g, ')');
-        $('#m1Next').disabled = false;
+        if (k === i) { const st = step(); if (st) msg(`✓ ${NAME}选对了！${st.why}。${finish()}`, 'ok'); return; }
+        const w = wrong(toks, i, k); lit(w.ids);
+        msg(`✗ 先别算这个 ${toks[k]}。${w.text}`, 'bad');
+        btn.classList.remove('no'); void btn.offsetWidth; btn.classList.add('no');
       };
       const load = s => {
-        try { toks = normalize(tokenize(s)); src = s; $('#m1Msg').textContent = ''; $('#m1Log').innerHTML = ''; }
-        catch (e) { $('#m1Msg').textContent = '⚠ ' + e.message; return; }
-        show();
+        let t; try { t = normalize(tokenize(s)); } catch (e) { msg('⚠ ' + e.message, 'bad'); return; }
+        toks = t; src = s; hist = []; lit([]); msg(''); show();
       };
       $('#m1Next').addEventListener('click', () => {
         if (!toks || toks.length === 1) return;
-        const i = nextOp(toks), a = toks[i - 1], op = toks[i], b = toks[i + 1];
-        if (op === '÷' && b === 0) { $('#m1Msg').textContent = '⚠ 0 不能作除数'; return; }
-        const v = calc(a, op, b);
-        const why = toks.includes('(') && toks.indexOf(')') > i && toks.lastIndexOf('(', toks.indexOf(')')) < i ? '括号里先算' : (op === '×' || op === '÷') ? '先算乘除' : '最后算加减';
-        $('#m1Log').insertAdjacentHTML('beforeend', `<li><b>${showN(a)} ${op} ${showN(b)} = ${showN(v)}</b>（${why}）${Number.isInteger(v) ? '' : '　结果不是整数，保留了小数'}</li>`);
-        toks.splice(i - 1, 3, v); normalize(toks); show();
+        const st = step(); if (st) msg(`下一步先算 ${showN(st.a)} ${st.op} ${showN(st.b)}，因为：${st.why}。${finish()}`);
       });
       $('#m1Restart').addEventListener('click', () => load(src));
       $$('#m1Pre .btn').forEach(b => b.addEventListener('click', () => { $$('#m1Pre .btn').forEach(x => x.classList.toggle('on', x === b)); load(PRESETS[b.dataset.i]); }));
       $('#m1Go').addEventListener('click', () => { $$('#m1Pre .btn').forEach(x => x.classList.remove('on')); load($('#m1In').value); });
       $('#m1In').addEventListener('keydown', e => { if (e.key === 'Enter') $('#m1Go').click(); });
+      $$('#m1Keys .key').forEach(btn => btn.addEventListener('click', () => {
+        const inp = $('#m1In'), k = btn.dataset.k;
+        if (k === '算这个') { $('#m1Go').click(); return; }
+        // 先去掉空格，按“第几个字符”插入或删除，再统一在运算符两边加空格
+        const raw = inp.value.replace(/\s+/g, ''), cnt = s => s.replace(/\s+/g, '').length;
+        let a = cnt(inp.value.slice(0, inp.selectionStart ?? inp.value.length)), z = cnt(inp.value.slice(0, inp.selectionEnd ?? inp.value.length));
+        let s;
+        if (k === '清空') { s = ''; a = 0; }
+        else if (k === '⌫') { if (a === z && a > 0) a--; s = raw.slice(0, a) + raw.slice(z); }
+        else { s = raw.slice(0, a) + k + raw.slice(z); a++; }
+        inp.value = s.replace(/([÷×−+])/g, ' $1 ').replace(/ +/g, ' ').trim();
+        let pos = 0; for (let n = 0; n < a; pos++) if (inp.value[pos] !== ' ') n++;
+        if (inp.value[pos] === ' ' && '÷×−+'.includes(inp.value[pos - 1])) pos++;
+        inp.setSelectionRange(pos, pos);
+      }));
       $('#m1Pre .btn').click();
       return {
         order() { $('#m1Pre .btn').click(); $('#m1Expr').scrollIntoView({ behavior: 'smooth', block: 'center' }); },

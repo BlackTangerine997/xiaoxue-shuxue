@@ -127,3 +127,23 @@ function balanceSVG(cx, cy, len, tilt, left = '', right = '') {
   return pg([[cx, cy], [cx - 26, cy + 96], [cx + 26, cy + 96]], 'fbox') + ln(lx, ly, rx, ry, 'lnb') + ci(cx, cy, 5, 'pt') +
     pan(lx, ly) + pan(rx, ry) + `<g transform="translate(${F(lx)},${F(ly + 34)})">${left}</g><g transform="translate(${F(rx)},${F(ry + 34)})">${right}</g>`;
 }
+
+/* ===== 给婷菲的鼓励语（只写名，不写姓：页面是公开的） ===== */
+const NAME = '婷菲';
+const CHEER = [
+  NAME + '，答对啦！这题被你拿捏得死死的 😎',
+  NAME + '一出手，题目连夜收拾行李跑路了 🏃',
+  '答对！' + NAME + '的脑细胞今天集体加班，记得给它们发奖金 🧠',
+  NAME + '：就这？　题目：呜呜呜我太难了 😭',
+  '漂亮！' + NAME + '这一题做得比奶茶还丝滑 🧋',
+  NAME + '答对了！计算器看了都说：要不你来当我吧 🧮',
+  NAME + '，你是不是偷偷练过？这么快就对了 👀',
+  '答对 +1！' + NAME + '离“数学小霸王”又近了一步 ⭐',
+  '稳！' + NAME + '的数学雷达一扫，答案无处可藏 📡',
+  '叮咚～' + NAME + '的正确答案已送达，请老师签收 📦',
+  NAME + '又打败一道题！经验值 +10，等级蹭蹭往上涨 🎮',
+  '这题在' + NAME + '面前，就像一块没设防的小蛋糕 🍰',
+];
+let lastCheer = -1;
+const cheer = () => { let i; do i = Math.random() * CHEER.length | 0; while (i === lastCheer && CHEER.length > 1); lastCheer = i; return CHEER[i]; };
+const STREAK_CHEER = { 3: NAME + '连对 3 题，手感火热，小心把题库烧穿 🔥', 5: '连对 5 题！' + NAME + '今天是开了挂吗 🚀', 8: '连对 8 题！建议数学课代表的位置给' + NAME + '留着 👑' };

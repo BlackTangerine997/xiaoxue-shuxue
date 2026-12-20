@@ -55,8 +55,8 @@ MODS.push({
   ],
   lab: {
     build(stack, side) {
-      stack.innerHTML = `<div class="card labcard"><h3>① 天平解方程</h3><p class="sub2">橙色盒子里装着 x 克，青色小块每个 1 克。用右侧按钮对<b>两边同时</b>操作，让左边只剩一个 x。</p><div id="m6Bal"></div><div class="eqn" id="m6Eq"></div><ol class="steplog" id="m6Log"></ol></div>
-        <div class="card labcard"><h3>② 数轴：正数和负数</h3><p class="sub2">拖动右侧的滑块移动 A、B 两点，看谁大、相距多远。</p><div id="m6Line"></div><div class="eqn" id="m6LineEq"></div></div>`;
+      stack.innerHTML = `<div class="card labcard"><h3>① 天平解方程</h3><p class="sub2">橙色盒子里装着 x 克，青色小块每个 1 克。用<span class="where"></span>的按钮对<b>两边同时</b>操作，让左边只剩一个 x。</p><div id="m6Bal"></div><div class="eqn" id="m6Eq"></div><ol class="steplog" id="m6Log"></ol></div>
+        <div class="card labcard"><h3>② 数轴：正数和负数</h3><p class="sub2">拖动<span class="where2"></span>「数轴」里的滑块，移动 A、B 两点，看谁大、相距多远。</p><div id="m6Line"></div><div class="eqn" id="m6LineEq"></div></div>`;
       side.innerHTML = `<div class="card-h"><h3>选一个方程</h3></div><div class="seg" id="m6Pre"></div>
         <div class="seg"><button class="btn" id="m6Sub">两边各拿走 1 克</button><button class="btn" id="m6Div">两边平均分，只留 1 份</button></div>
         <div class="seg"><button class="btn" id="m6Bad">只拿左边 1 克（试试会怎样）</button><button class="btn" id="m6Reset">重来</button></div><div class="sep"></div>
