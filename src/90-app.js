@@ -1,0 +1,371 @@
+/* =========================================================
+   主程序：知识地图、讲解、实验室、题库、特效
+   ========================================================= */
+const SHORT = { m1: '整数运算', m2: '小数', m3: '因数倍数', m4: '分数', m5: '比和百分数', m6: '方程和负数', m7: '平面图形', m8: '立体图形', m9: '统计与广角' };
+const modOf = id => MODS.find(m => m.id === id);
+const questionBank = MODS.flatMap(m => m.qs.map(q => { q.mod = m.id; return q; }));
+questionBank.forEach(q => { q.hints = Math.min(q.hints ?? q.steps.length - 1, q.steps.length - 1); });
+
+/* ---------- 存储 ---------- */
+const lsGet = (k, d) => { try { const v = localStorage.getItem(SLUG + '-' + k); return v === null ? d : v; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(SLUG + '-' + k, v); } catch (e) { } };
+const LS_KEY = SLUG + '-quiz-v1';
+const store = {
+  warn() { $('#storageNote').textContent = '浏览器无法保存记录，本次进度仅在当前页面有效。'; },
+  load() {
+    try { const data = JSON.parse(localStorage.getItem(LS_KEY)); return Object.fromEntries(questionBank.filter(q => ['ok', 'redo'].includes(data?.[q.id])).map(q => [q.id, data[q.id]])); }
+    catch (e) { this.warn(); return {}; }
+  },
+  save(r) { try { localStorage.setItem(LS_KEY, JSON.stringify(r)); } catch (e) { this.warn(); } }
+};
+let rec = store.load();
+const modStat = id => { const qs = questionBank.filter(q => q.mod === id); return { ok: qs.filter(q => rec[q.id] === 'ok').length, all: qs.length }; };
+
+/* ---------- Tabs ---------- */
+let currentView = 'lab';
+function setView(v) {
+  currentView = v;
+  $$('.tab').forEach(x => x.classList.toggle('on', x.dataset.view === v));
+  $('#v-lab').hidden = v !== 'lab'; $('#v-quiz').hidden = v !== 'quiz';
+  window.scrollTo(0, 0);
+}
+$$('.tab').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+
+/* ---------- 知识地图 + 模块切换 ---------- */
+let curMod = modOf(lsGet('mod', 'm1')) ? lsGet('mod', 'm1') : 'm1';
+let labActs = {};
+function renderMap() {
+  $('#mods').innerHTML = MODS.map((m, i) => { const s = modStat(m.id); return `<button class="mod${m.id === curMod ? ' on' : ''}" data-m="${m.id}"><span class="mi">${m.ico}</span><span class="mn"><em>${i + 1}</em>${m.name}</span><span class="mg">${m.grades} · 已做对 ${s.ok}/${s.all}</span><span class="mb"><i style="width:${s.ok / s.all * 100}%"></i></span></button>`; }).join('');
+  $$('#mods .mod').forEach(b => b.addEventListener('click', () => { selectModule(b.dataset.m); $('#modHead').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+  const ok = questionBank.filter(q => rec[q.id] === 'ok').length;
+  $('#mapProg').textContent = `总进度 ${ok}/${questionBank.length}`;
+}
+function selectModule(id) {
+  curMod = id; lsSet('mod', id);
+  const m = modOf(id), idx = MODS.indexOf(m);
+  renderMap();
+  $('#modHead').innerHTML = `<div class="mh-t"><span>${m.ico}</span><div><h2>模块 ${idx + 1}　${m.name}</h2><div class="units">${m.units.map(u => `<i>${u}</i>`).join('')}</div></div></div>
+    <div class="modnav"><button class="btn" id="bPrev" ${idx === 0 ? 'disabled' : ''}>← 上一模块</button><button class="btn" id="bNext" ${idx === MODS.length - 1 ? 'disabled' : ''}>下一模块 →</button></div>
+    <p class="why">${m.why}</p>`;
+  $('#bPrev').onclick = () => selectModule(MODS[idx - 1].id);
+  $('#bNext').onclick = () => selectModule(MODS[idx + 1].id);
+  buildLesson(m);
+  $('#rules').innerHTML = m.rules;
+  labActs = m.lab.build($('#labStack'), $('#labSide')) || {};
+  $('#bGoQ').textContent = `去做「${SHORT[id]}」闯关题 →`;
+}
+function buildLesson(m) {
+  $('#lessonTitle').textContent = '课程讲解：' + m.name;
+  $('#lessonSub').innerHTML = `${m.lesson.length} 个小节 · 每节先看生活例子，再学知识点<span class="lesson-more">　看不懂实验时先点开这里，带 ▶ 的按钮能一键到下面的实验里试一试</span>`;
+  const body = $('#lessonBody');
+  body.innerHTML = `<div class="lesson-nav">${m.lesson.map((l, i) => `<button data-i="${i}">${i + 1}. ${l.t}</button>`).join('')}</div>` +
+    m.lesson.map((l, i) => `<details class="sec" id="sec${i}" ${i === 0 ? 'open' : ''}>
+      <summary><span class="no">${i + 1}</span>${l.t}<span class="sub">${l.sub}</span></summary>
+      <div class="sec-body"><div><div class="life"><span>🏠 生活里见过吗？</span>${l.life}</div>${l.html}${l.btn ? `<button class="btn try" data-act="${l.btn[0]}">${l.btn[1]}</button>` : ''}</div><div class="fig">${l.fig()}</div></div>
+    </details>`).join('');
+  $$('.lesson-nav button', body).forEach(b => b.addEventListener('click', () => { const d = $('#sec' + b.dataset.i); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+  $$('.try', body).forEach(b => b.addEventListener('click', () => { const f = labActs[b.dataset.act]; if (f) f(); }));
+}
+$('#bGoQ').addEventListener('click', () => { setFilter(curMod); setView('quiz'); });
+
+/* =========================================================
+   答对特效：凑成整体（饼）/ 方块拼满（面积）/ 天平平衡（等式）
+   ========================================================= */
+const FX = (() => {
+  const reduce = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  let cv = null, cx = null, W = 0, H = 0, R = 1, effects = [], running = false, last = 0;
+  function ensure() {
+    if (!cv) { cv = document.createElement('canvas'); cv.id = 'fx'; document.body.appendChild(cv); cx = cv.getContext('2d'); }
+    R = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * R; cv.height = H * R;
+  }
+  const c01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+  const ease = k => 1 - Math.pow(1 - k, 3);
+  function label(text, x, y, color, k) {
+    const sc = k < 1 ? 0.6 + 0.4 * ease(k) + Math.sin(k * PI) * 0.12 : 1;
+    cx.save(); cx.translate(x, y); cx.scale(sc, sc);
+    cx.font = '700 17px "PingFang SC","Microsoft YaHei",sans-serif';
+    const w = cx.measureText(text).width + 28;
+    cx.fillStyle = TC.labelBg; cx.beginPath(); cx.roundRect(-w / 2, -17, w, 34, 17); cx.fill();
+    cx.strokeStyle = color; cx.lineWidth = 1.5; cx.stroke();
+    cx.fillStyle = color; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(text, 0, 1);
+    cx.restore();
+  }
+  const fills = () => [TC.fill1, TC.fill2, TC.fill3];
+  // 饼：n 块扇形从四面八方飞来，拼成一个完整的圆（= 1 / 100%）
+  function pie(x, y, o) {
+    const n = o.n, Rr = o.R, T = o.T, parts = Array.from({ length: n }, (_, i) => ({ a: Math.random() * TAU, d: Rr * (2 + Math.random()), rot: (Math.random() - .5) * 3, delay: i * (o.gap || .07) }));
+    return {
+      t: 0,
+      step(dt) {
+        const t = (this.t += dt); if (t > T) return false;
+        const fade = t < T - .4 ? 1 : c01((T - t) / .4), fl = fills();
+        cx.globalAlpha = fade;
+        parts.forEach((p, i) => {
+          const k = ease(c01((t - p.delay) / .45)); if (k <= 0) return;
+          const ox = x + Math.cos(p.a) * p.d * (1 - k), oy = y + Math.sin(p.a) * p.d * (1 - k), a0 = -PI / 2 + TAU * i / n + p.rot * (1 - k), a1 = a0 + TAU / n;
+          cx.beginPath(); cx.moveTo(ox, oy); cx.arc(ox, oy, Rr, a0, a1); cx.closePath();
+          cx.fillStyle = fl[i % 3]; cx.fill(); cx.strokeStyle = TC.panel; cx.lineWidth = 2; cx.stroke();
+        });
+        const doneAt = parts[n - 1].delay + .45;
+        if (t > doneAt) { const g = c01((t - doneAt) / .5); cx.strokeStyle = TC.green; cx.lineWidth = 3; cx.globalAlpha = fade * (1 - g * .6); cx.beginPath(); cx.arc(x, y, Rr + 4 + g * 18, 0, TAU); cx.stroke(); }
+        cx.globalAlpha = 1;
+        if (t > doneAt) label(o.text, x, y + Rr + 30, TC.green, c01((t - doneAt) / .3));
+        return true;
+      }
+    };
+  }
+  // 方块：小方块一行行落下，拼满一个长方形（面积 / 体积 / 百格）
+  function blocks(x, y, o) {
+    const r = o.r, c = o.c, s = o.s, T = o.T, W0 = c * s, H0 = r * s;
+    return {
+      t: 0,
+      step(dt) {
+        const t = (this.t += dt); if (t > T) return false;
+        const fade = t < T - .4 ? 1 : c01((T - t) / .4), fl = fills();
+        cx.globalAlpha = fade;
+        for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) {
+          const delay = ((r - 1 - i) * c + j) * (o.gap || .025), k = c01((t - delay) / .35); if (k <= 0) continue;
+          const bx = x - W0 / 2 + j * s, by = y - H0 / 2 + i * s - (1 - ease(k)) * 160;
+          cx.fillStyle = fl[(i + j) % 2 ? 0 : 2]; cx.fillRect(bx + 1, by + 1, s - 2, s - 2);
+        }
+        const doneAt = (r * c - 1) * (o.gap || .025) + .35;
+        if (t > doneAt) { const g = c01((t - doneAt) / .4); cx.strokeStyle = TC.green; cx.lineWidth = 3; cx.globalAlpha = fade * (1 - g * .5); cx.strokeRect(x - W0 / 2 - 3 - g * 8, y - H0 / 2 - 3 - g * 8, W0 + 6 + g * 16, H0 + 6 + g * 16); }
+        cx.globalAlpha = 1;
+        if (t > doneAt) label(o.text, x, y + H0 / 2 + 30, TC.green, c01((t - doneAt) / .3));
+        return true;
+      }
+    };
+  }
+  // 天平：从倾斜晃到水平（= 两边相等）；wrong=true 时从水平歪下去（≠）
+  function scale(x, y, o) {
+    const L = o.L, T = o.T;
+    return {
+      t: 0,
+      step(dt) {
+        const t = (this.t += dt); if (t > T) return false;
+        const fade = t < T - .35 ? 1 : c01((T - t) / .35);
+        const ang = o.wrong ? .32 * (1 - Math.exp(-6 * t) * Math.cos(10 * t)) : .38 * Math.exp(-3.2 * t) * Math.cos(8 * t);
+        cx.globalAlpha = fade;
+        cx.fillStyle = TC.line; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x - 18, y + 62); cx.lineTo(x + 18, y + 62); cx.closePath(); cx.fill();
+        const dx = Math.cos(ang) * L / 2, dy = Math.sin(ang) * L / 2;
+        cx.strokeStyle = TC.text; cx.lineWidth = 3.5; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(x - dx, y - dy); cx.lineTo(x + dx, y + dy); cx.stroke();
+        [[-1, TC.fill1, o.wrong ? 1 : 2], [1, TC.fill2, o.wrong ? 3 : 2]].forEach(([sd, col, nb]) => {
+          const px = x + sd * dx, py = y + sd * dy;
+          cx.strokeStyle = TC.muted; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(px, py); cx.lineTo(px - 24, py + 26); cx.moveTo(px, py); cx.lineTo(px + 24, py + 26); cx.stroke();
+          cx.fillStyle = TC.line; cx.fillRect(px - 32, py + 26, 64, 5);
+          cx.fillStyle = col; for (let k = 0; k < nb; k++) cx.fillRect(px - 26 + k * 18, py + 10, 15, 15);
+        });
+        cx.fillStyle = TC.gold; cx.beginPath(); cx.arc(x, y, 5, 0, TAU); cx.fill();
+        cx.globalAlpha = 1;
+        const lt = o.wrong ? .45 : .5;
+        if (t > lt) label(o.text, x, y + 92, o.wrong ? TC.coral : TC.green, c01((t - lt) / .3));
+        return true;
+      }
+    };
+  }
+  function loop(now) {
+    const dt = Math.min(.05, (now - last) / 1000 || 1 / 60); last = now;
+    cx.setTransform(R, 0, 0, R, 0, 0); cx.clearRect(0, 0, W, H);
+    effects = effects.filter(e => e.step(dt));
+    if (effects.length) requestAnimationFrame(loop); else { running = false; cx.clearRect(0, 0, W, H); }
+  }
+  function add(e) { effects.push(e); if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } }
+  let actx = null;
+  function tone(freqs, gap, dur, vol, type = 'sine') {
+    if (!soundOn()) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const now = actx.currentTime;
+      freqs.forEach((f, i) => {
+        const o = actx.createOscillator(), g = actx.createGain(), t0 = now + i * gap;
+        o.type = type; o.frequency.value = f;
+        g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .015); g.gain.exponentialRampToValueAtTime(.0008, t0 + dur);
+        o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + dur + .05);
+      });
+    } catch (e) { }
+  }
+  const SND_KEY = SLUG + '-sound';
+  function soundOn() { try { return localStorage.getItem(SND_KEY) !== 'off'; } catch (e) { return true; } }
+  function setSound(on) { try { localStorage.setItem(SND_KEY, on ? 'on' : 'off'); } catch (e) { } }
+  return {
+    soundOn, setSound,
+    correct(optEl, kind, text) {
+      // 音效：和谐的大三和弦 = “两边相等”的和谐感；方块落下是一串上行音
+      if (kind === 'blocks') tone([523.25, 587.33, 659.25, 783.99], .07, .35, .06); else if (kind === 'pie') tone([523.25, 659.25, 783.99, 1046.5], .09, .45, .06); else tone([392, 523.25, 659.25], 0, .7, .06);
+      if (reduce()) return;
+      ensure();
+      const o = optEl.getBoundingClientRect(), small = W < 600, x = o.left + o.width / 2, y = Math.max(90, o.top + o.height / 2 - 40);
+      if (kind === 'pie') add(pie(x, y, { n: 6, R: small ? 36 : 46, T: 1.9, text }));
+      else if (kind === 'blocks') { const r = 3, c = 4; add(blocks(x, y, { r, c, s: small ? 17 : 22, T: 1.9, text })); }
+      else add(scale(x, y - 10, { L: small ? 150 : 190, T: 1.8, text }));
+    },
+    wrong(optEl) {
+      tone([311.13, 329.63], 0, .5, .045, 'triangle');            // 两个挨得很近的音 → 不和谐的“嗡”
+      if (reduce()) return;
+      ensure();
+      const o = optEl.getBoundingClientRect();
+      add(scale(o.left + o.width / 2, Math.max(70, o.top + o.height / 2 - 50), { L: 150, T: 1.3, wrong: true, text: '≠ 两边不相等 · 再想想' }));
+    },
+    finale(text) {
+      tone([523.25, 659.25, 783.99, 1046.5, 1318.5], .11, 1.2, .07);
+      if (reduce()) return;
+      ensure();
+      const m = Math.min(W, H);
+      add(pie(W / 2, H / 2 - m * .08, { n: 12, R: m * .2, T: 3.4, gap: .1, text }));
+    }
+  };
+})();
+let streak = 0;
+
+/* =========================================================
+   题库
+   ========================================================= */
+let qFilter = (() => { const f = lsGet('filter', 'all'); return f === 'all' || modOf(f) ? f : 'all'; })();
+const scopeQs = () => questionBank.filter(q => qFilter === 'all' || q.mod === qFilter);
+const LV = { 1: ['基础', 'l1'], 2: ['中档', 'l2'], 3: ['提高', 'l3'] };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function renderFilter() {
+  $('#qFilter').innerHTML = `<button class="btn${qFilter === 'all' ? ' on' : ''}" data-f="all">全部模块</button>` +
+    MODS.map((m, i) => { const s = modStat(m.id); return `<button class="btn${qFilter === m.id ? ' on' : ''}" data-f="${m.id}">${m.ico} ${SHORT[m.id]} <small>${s.ok}/${s.all}</small></button>`; }).join('');
+  $$('#qFilter .btn').forEach(b => b.addEventListener('click', () => setFilter(b.dataset.f)));
+}
+function setFilter(f) { qFilter = f; lsSet('filter', f); renderFilter(); drawSet(); }
+function updateProgress() {
+  const qs = scopeQs(), ok = qs.filter(q => rec[q.id] === 'ok').length, re = qs.filter(q => rec[q.id] === 'redo').length;
+  $('#qOk').textContent = ok; $('#qAll').textContent = qs.length;
+  $('#qScope').textContent = qFilter === 'all' ? '（全部 9 个模块）' : `（${modOf(qFilter).name}）`;
+  $('#sOk').textContent = ok; $('#sRe').textContent = re; $('#sNo').textContent = qs.length - ok - re;
+  $('#qBar').style.width = (ok / qs.length * 100) + '%';
+  renderFilter(); renderMap();
+}
+function statusText(id) { const s = rec[id]; return s === 'ok' ? ['已做对', 'ok'] : s === 'redo' ? ['待重做', 'redo'] : ['未做', '']; }
+function showDone() {
+  const m = qFilter === 'all' ? null : modOf(qFilter), idx = m ? MODS.indexOf(m) : -1, next = m && MODS[idx + 1];
+  $('#qList').innerHTML = `<div class="card done"><h2>🎉 ${m ? `「${m.name}」${m.qs.length} 题` : `全部 ${questionBank.length} 题`}已攻克！</h2><p class="note">${next ? `接着学下一个模块：${next.ico} ${next.name}。` : '可以点“重置全部做题记录”再刷一遍，或者回到学习实验室复习。'}</p>${next ? `<p><button class="btn primary" id="bNextMod">去学「${SHORT[next.id]}」→</button></p>` : ''}</div>`;
+  if (next) $('#bNextMod').onclick = () => { selectModule(next.id); setView('lab'); };
+  window.scrollTo(0, 0);
+}
+function drawSet() {
+  const pool = scopeQs().filter(q => rec[q.id] !== 'ok');
+  const previous = new Set($$('.q').map(el => el.dataset.id));
+  const candidates = status => shuffle(pool.filter(q => rec[q.id] === status)).sort((a, b) => Number(previous.has(a.id)) - Number(previous.has(b.id)));
+  const pick = candidates('redo').concat(candidates(undefined)).slice(0, 5);
+  updateProgress();
+  if (!pick.length) return showDone();
+  const box = $('#qList'); box.innerHTML = '';
+  pick.forEach((q, i) => box.appendChild(renderQ(q, i + 1)));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderQ(q, no) {
+  const m = modOf(q.mod);
+  const el = document.createElement('article');
+  el.className = 'card q'; el.dataset.id = q.id;
+  const order = shuffle([0, 1, 2, 3]);
+  const [st0, sc] = statusText(q.id);
+  const correctKey = 'ABCD'[order.indexOf(q.ans)];
+  el.innerHTML = `
+    <div class="q-h"><span class="qno">第 ${no} 题</span><span class="tag">${m.ico} ${q.tag}</span><span class="lv ${LV[q.lv][1]}">${LV[q.lv][0]}</span><span class="qst ${sc}">${st0}</span></div>
+    <div class="qbody">
+      <div>
+        <div class="stem">${q.stem}</div>
+        <div class="opts">${order.map((o, k) => `<button class="opt" data-o="${o}"><span class="k">${'ABCD'[k]}</span><span>${q.opts[o]}</span></button>`).join('')}</div>
+        <div class="qact"><button class="btn primary sub" disabled>提交答案</button><button class="btn peek">没思路？给点提示</button><span class="fb"></span></div>
+      </div>
+      <div class="fig">${q.fig()}</div>
+    </div>
+    <div class="exp" hidden>
+      <div class="hl life" hidden><span>🏠 提示 1 · 生活联想</span>${q.life || q.plain}</div>
+      <div class="hl plain" hidden><span>提示 2 · 一句话看懂</span>${q.plain}</div>
+      <div class="hl hl3" hidden><div class="formula"><span>提示 3 · 核心方法</span>${q.formula}</div>
+        ${q.tip ? `<details class="tip" open><summary>💡 解题技巧</summary><div class="tip-c">${q.tip}</div></details>` : ''}</div>
+      <h4 class="hint-h" hidden>推导</h4>
+      <ol class="steps">${q.steps.map((s, i) => `<li class="${i < q.hints ? 'hint' : 'final'}" hidden>${s}</li>`).join('')}</ol>
+      <button class="btn nexthint"></button>
+      <div class="ansbox"><span class="ans-hint">想好了可以重新选择作答；实在想不出来，再看答案。</span><button class="btn showans">👁 查看正确答案和完整推导</button><div class="ans" hidden>正确答案：<b>${correctKey}</b>　${q.opts[q.ans]}</div></div>
+    </div>`;
+  let chosen = null, locked = false, peeked = false, wrongs = 0;
+  const opts = $$('.opt', el), sub = $('.sub', el), peek = $('.peek', el), fb = $('.fb', el), exp = $('.exp', el), qst = $('.qst', el),
+    showAns = $('.showans', el), ansEl = $('.ans', el), ansHint = $('.ans-hint', el), stepLis = $$('.steps li', el), nextHint = $('.nexthint', el), hintH = $('.hint-h', el);
+  // 提示层级：生活联想 → 一句话看懂 → 方法与技巧 → 推导第 1 步 → …（结论那步和答案一起给）
+  const levels = [$('.hl.life', el), $('.hl.plain', el), $('.hl3', el), ...stepLis.slice(0, q.hints)];
+  let level = 0;
+  const syncHint = () => {
+    const left = levels.length - level;
+    nextHint.hidden = level === 0 || left <= 0 || !ansEl.hidden;
+    nextHint.textContent = `💡 还是没思路？再给一点提示（还剩 ${left} 条）`;
+    if (ansEl.hidden) ansHint.textContent = left <= 0 ? '提示都给完了，最后一步自己推一推；想好了重新作答，或者查看答案。' : '想好了就重新选择作答；实在想不出来，再看答案。';
+  };
+  const showLevel = n => { level = Math.min(Math.max(level, n), levels.length); levels.forEach((x, i) => { if (i < level) x.hidden = false; }); hintH.hidden = level <= 3; syncHint(); };
+  nextHint.addEventListener('click', () => showLevel(level + 1));
+  syncHint();
+  const setStatus = s => { rec[q.id] = s; store.save(rec); const [t, c] = statusText(q.id); qst.textContent = t; qst.className = 'qst ' + c; updateProgress(); };
+  const openExp = () => { exp.hidden = false; if (locked) peek.textContent = '收起解析'; };
+  const revealAns = () => { ansEl.hidden = false; showAns.hidden = true; ansHint.hidden = true; levels.forEach(x => x.hidden = false); stepLis.forEach(li => li.hidden = false); level = levels.length; nextHint.hidden = true; hintH.hidden = false; hintH.textContent = '完整推导'; };
+  const lock = () => { locked = true; opts.forEach(b => { b.disabled = true; if (+b.dataset.o === q.ans) b.classList.add('right'); }); sub.disabled = true; peek.textContent = exp.hidden ? '查看解析' : '收起解析'; };
+  opts.forEach(b => b.addEventListener('click', () => { if (locked || b.disabled) return; chosen = +b.dataset.o; opts.forEach(x => x.classList.toggle('sel', x === b)); sub.disabled = false; }));
+  sub.addEventListener('click', () => {
+    if (locked || chosen === null) return;
+    const ok = chosen === q.ans, first = !peeked;
+    opts.forEach(b => b.classList.remove('sel'));
+    if (ok) {
+      lock(); revealAns();
+      if (first) setStatus('ok');
+      const allDone = first && scopeQs().every(item => rec[item.id] === 'ok');
+      if (allDone) { showDone(); $('#qList').append(el); }
+      if (first) { streak++; fb.innerHTML = `✓ ${m.praise[Math.random() * m.praise.length | 0]}` + (streak >= 2 ? `<span class="streak">🔥 连对 ×${streak}</span>` : ''); }
+      else fb.innerHTML = '✓ 改对了！借着提示想明白也很棒。本题仍记为“待重做”，下次再独立做一遍';
+      const right = opts.find(b => +b.dataset.o === q.ans);
+      right.classList.add('pop'); el.classList.remove('win'); void el.offsetWidth; el.classList.add('win');
+      if (first) { const bar = $('#qBar'); bar.classList.remove('shine'); void bar.offsetWidth; bar.classList.add('shine'); }
+      const fxText = { balance: '✓ 两边相等', blocks: '✓ 正好拼满', pie: '✓ 凑成整体 1' }[m.fx];
+      if (allDone) FX.finale(qFilter === 'all' ? `🎉 ${questionBank.length} 题全部攻克！` : `🎉「${SHORT[q.mod]}」全部攻克！`); else FX.correct(right, m.fx, fxText);
+      fb.className = 'fb ok';
+    } else {
+      const bad = opts.find(b => +b.dataset.o === chosen);
+      bad.classList.add('wrong'); bad.disabled = true;
+      chosen = null; sub.disabled = true; sub.textContent = '重新提交';
+      wrongs++; peeked = true; streak = 0; setStatus('redo');
+      FX.wrong(bad);
+      openExp(); showLevel(wrongs);
+      fb.textContent = wrongs === 1 ? '✗ 不对哦。先别急，看看下面的生活联想，再选一次' : '✗ 还不对。又多给了你一条提示，再想想';
+      fb.className = 'fb bad';
+      if (opts.filter(b => !b.disabled).length <= 1) { lock(); revealAns(); fb.textContent = '✗ 错误选项都试过了，正确答案已在下方显示，对照推导再理解一遍'; }
+    }
+  });
+  peek.addEventListener('click', () => {
+    if (!locked) {
+      if (!peeked) { peeked = true; streak = 0; setStatus('redo'); fb.textContent = '用了提示，本题记为“待重做”；看完仍可作答'; fb.className = 'fb peek'; }
+      openExp(); showLevel(level + 1); return;
+    }
+    if (exp.hidden) openExp(); else { exp.hidden = true; peek.textContent = '查看解析'; }
+  });
+  showAns.addEventListener('click', () => {
+    revealAns();
+    if (!locked) { lock(); opts.forEach(b => b.classList.remove('sel')); if (!peeked) { peeked = true; streak = 0; setStatus('redo'); } fb.textContent = '已查看正确答案，本题记为“待重做”，下次再独立做一遍'; fb.className = 'fb peek'; }
+  });
+  return el;
+}
+
+/* ---------- 按钮与初始化 ---------- */
+$('#bNew').addEventListener('click', drawSet);
+const syncTheme = () => { $('#bTheme').textContent = themeName === 'dark' ? '☀️ 白色' : '🌙 深色'; };
+$('#bTheme').addEventListener('click', () => {
+  themeName = themeName === 'dark' ? 'light' : 'dark'; TC = THEMES[themeName];
+  document.documentElement.dataset.theme = themeName;
+  try { localStorage.setItem(THEME_KEY, themeName); } catch (e) { }
+  syncTheme();
+});
+syncTheme();
+const syncSnd = () => { $('#bSnd').textContent = FX.soundOn() ? '🔊 音效开' : '🔇 音效关'; };
+$('#bSnd').addEventListener('click', () => { FX.setSound(!FX.soundOn()); syncSnd(); });
+syncSnd();
+$('#bClear').addEventListener('click', () => {
+  if (!confirm('确定要清空全部做题记录吗？清空后所有题目都会重新变为“未做”。')) return;
+  rec = {}; store.save(rec); drawSet();
+});
+if (matchMedia('(max-width:720px)').matches) $('#map').open = false;
+selectModule(curMod);
+renderFilter();
+drawSet();
