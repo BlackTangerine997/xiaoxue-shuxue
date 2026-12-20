@@ -37,10 +37,30 @@ let curMod = modOf(lsGet('mod', 'm1')) ? lsGet('mod', 'm1') : 'm1';
 let labActs = {};
 const HUE = { m1: 210, m2: 172, m3: 285, m4: 28, m5: 338, m6: 140, m7: 50, m8: 248, m9: 90 };
 function renderMap() {
-  $('#mods').innerHTML = MODS.map((m, i) => { const s = modStat(m.id); return `<button class="mod${m.id === curMod ? ' on' : ''}" data-m="${m.id}" style="--mh:${HUE[m.id]}"><span class="mi">${m.ico}</span><span class="mn"><em>${i + 1}</em>${m.name}</span><span class="mg">${m.grades} · 已做对 ${s.ok}/${s.all}</span><span class="mb"><i style="width:${s.ok / s.all * 100}%"></i></span></button>`; }).join('');
+  $('#mods').innerHTML = MODS.map((m, i) => { const s = modStat(m.id); return `<button class="mod${m.id === curMod ? ' on' : ''}" data-m="${m.id}" style="--mh:${HUE[m.id]}"><span class="mi">${m.ico}</span><span class="mn"><em>${i + 1}</em>${m.name}</span><span class="mg">${m.grades} · ${s.ok === s.all ? '✅ 全部点亮' : s.ok ? '⭐ 点亮 ' + s.ok + ' 颗' : '还没开始'}</span>${m.id === nextMod().id ? '<span class="rec">👈 今天从这里</span>' : ''}<span class="mb"><i style="width:${s.ok / s.all * 100}%"></i></span></button>`; }).join('');
   $$('#mods .mod').forEach(b => b.addEventListener('click', () => { selectModule(b.dataset.m); $('#modHead').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
   const ok = questionBank.filter(q => rec[q.id] === 'ok').length;
-  $('#mapProg').textContent = `总进度 ${ok}/${questionBank.length}`;
+  $('#mapProg').textContent = `⭐ ${ok}`;
+  renderToday();
+}
+/* 下一个还没全部点亮的模块；都亮了就回到第一个 */
+const nextMod = () => MODS.find(m => { const s = modStat(m.id); return s.ok < s.all; }) || MODS[0];
+/* 首页的“今天只学一小步”：一次只给三个轻松的选择 */
+function renderToday() {
+  const box = $('#today'); if (!box) return;
+  const ok = questionBank.filter(q => rec[q.id] === 'ok').length, all = ok === questionBank.length, m = nextMod();
+  box.innerHTML = all
+    ? `<div class="t-h">🎉 ${NAME}，所有的星星都点亮啦！</div><p class="t-s">想复习哪个，从下面的地图里挑一个就行。</p><div class="t-opts"><button class="btn primary" data-go="game">🎮 玩个小游戏放松一下</button></div>`
+    : `<div class="t-h">🌱 ${NAME}，今天只学<b>一小步</b>就很棒</div>
+       <p class="t-s">不用一次学完，也不用赶进度。想先做哪件事，点一个就好：</p>
+       <div class="t-opts"><button class="btn primary" data-go="learn">▶ 看看「${SHORT[m.id]}」的小实验</button><button class="btn" data-go="quiz">✏️ 做 5 道「${SHORT[m.id]}」小题</button><button class="btn" data-go="game">🎮 先玩个小游戏</button></div>
+       <div class="t-star">${ok ? `⭐ 你已经点亮 ${ok} 颗星啦，继续一颗一颗来～` : '做对一道题就能点亮一颗⭐'}</div>`;
+  $$('#today [data-go]').forEach(b => b.onclick = () => {
+    const g = b.dataset.go;
+    if (g === 'game') return setView('game');
+    if (g === 'quiz') { setFilter(m.id); return setView('quiz'); }
+    selectModule(m.id); const d = $('#labStack details'); if (d) d.open = true; $('#modHead').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 }
 function selectModule(id) {
   curMod = id; lsSet('mod', id);
@@ -48,7 +68,7 @@ function selectModule(id) {
   renderMap();
   $('#modHead').innerHTML = `<div class="mh-t"><span>${m.ico}</span><div><h2>模块 ${idx + 1}　${m.name}</h2><div class="units">${m.units.map(u => `<i>${u}</i>`).join('')}</div></div></div>
     <div class="modnav"><button class="btn" id="bPrev" ${idx === 0 ? 'disabled' : ''}>← 上一模块</button><button class="btn" id="bNext" ${idx === MODS.length - 1 ? 'disabled' : ''}>下一模块 →</button></div>
-    <details class="why" ${NARROW.matches ? '' : 'open'}><summary>${(m.why.match(/^<b>(.*?)<\/b>/) || [0, '和初一的关系：'])[1].replace(/[：:]$/, '')}</summary><div>${m.why.replace(/^<b>.*?<\/b>/, '')}</div></details>`;
+    <details class="why"><summary>${(m.why.match(/^<b>(.*?)<\/b>/) || [0, '和初一的关系：'])[1].replace(/[：:]$/, '')}</summary><div>${m.why.replace(/^<b>.*?<\/b>/, '')}</div></details>`;
   $('#v-lab').style.setProperty('--mh', HUE[id]);
   $('#bPrev').onclick = () => selectModule(MODS[idx - 1].id);
   $('#bNext').onclick = () => selectModule(MODS[idx + 1].id);
@@ -59,7 +79,7 @@ function selectModule(id) {
   if (window.mkAnimCards) mkAnimCards(id).forEach(c => $('#labStack').append(c));
   foldLab();
   placeSide();
-  $('#principle').open = !NARROW.matches;
+  $('#principle').open = false;
   $('#bGoQ').textContent = `去做「${SHORT[id]}」闯关题 →`;
 }
 /* 窄屏时把调节面板放到第一个实验卡片正下方，图和滑块挨在一起 */
@@ -77,7 +97,7 @@ function foldLab() {
     d.className = c.className + ' foldcard'; sm.className = 'card-h'; sm.appendChild(h); body.className = 'labbody';
     while (c.firstChild) body.appendChild(c.firstChild);
     d.append(sm, body); c.replaceWith(d);
-    d.open = !narrow;
+    d.open = !narrow && ci === 0;   // 电脑上也只默认打开第一张，其余点标题再看
     if (ci === 0) d.addEventListener('toggle', () => { if (d.open && NARROW.matches) $('#sideBox').open = true; });   // 只有挨着调节面板的第一张卡才联动
   });
   $('#sideBox').open = !narrow;
@@ -258,14 +278,14 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 
 function renderFilter() {
   $('#qFilter').innerHTML = `<button class="btn${qFilter === 'all' ? ' on' : ''}" data-f="all">全部模块</button>` +
-    MODS.map((m, i) => { const s = modStat(m.id); return `<button class="btn${qFilter === m.id ? ' on' : ''}" data-f="${m.id}">${m.ico} ${SHORT[m.id]} <small>${s.ok}/${s.all}</small></button>`; }).join('');
+    MODS.map((m, i) => { const s = modStat(m.id); return `<button class="btn${qFilter === m.id ? ' on' : ''}" data-f="${m.id}">${m.ico} ${SHORT[m.id]}${s.ok === s.all ? ' ✅' : ''}</button>`; }).join('');
   $$('#qFilter .btn').forEach(b => b.addEventListener('click', () => setFilter(b.dataset.f)));
 }
 function setFilter(f) { qFilter = f; lsSet('filter', f); renderFilter(); drawSet(); }
 function updateProgress() {
   const qs = scopeQs(), ok = qs.filter(q => rec[q.id] === 'ok').length, re = qs.filter(q => rec[q.id] === 'redo').length;
   $('#qOk').textContent = ok; $('#qAll').textContent = qs.length;
-  $('#qScope').textContent = qFilter === 'all' ? '（全部 9 个模块）' : `（${modOf(qFilter).name}）`;
+  $('#qScope').textContent = qFilter === 'all' ? '' : `（${modOf(qFilter).name}：${ok}/${qs.length}）`;
   $('#sOk').textContent = ok; $('#sRe').textContent = re; $('#sNo').textContent = qs.length - ok - re;
   $('#qBar').style.width = (ok / qs.length * 100) + '%';
   renderFilter(); renderMap();
@@ -287,7 +307,7 @@ function drawSet() {
   if (!pick.length) return showDone();
   const box = $('#qList'); box.innerHTML = '';
   pick.forEach((q, i) => box.appendChild(renderQ(q, i + 1)));
-  qShow(0);
+  qShow(0); $('#qRest').hidden = true;
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 /* 手机上一次只显示一道题，底部翻页条切换（电脑上仍是整组题一起排开） */
@@ -312,7 +332,17 @@ function qShow(i, scroll) {
 $('#qPrev').addEventListener('click', () => qShow(qi - 1, true));
 $('#qNextQ').addEventListener('click', () => { if (qi >= $$('#qList .q').length - 1) drawSet(); else qShow(qi + 1, true); });
 ONE_Q.addEventListener('change', () => qShow(qi));
-new MutationObserver(() => { if (ONE_Q.matches) qDots(); }).observe($('#qList'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+/* 一组 5 题都答过后，轻轻提醒可以休息，不催着继续 */
+function qRestCheck() {
+  const qs = $$('#qList .q'), box = $('#qRest');
+  const done = qs.length > 0 && qs.every(q => { const c = $('.qst', q).classList; return c.contains('ok') || c.contains('redo'); });
+  if (!done) { box.hidden = true; return; }
+  if (!box.hidden) return;
+  box.innerHTML = `<b>🎉 ${NAME}，这一组做完啦！</b><p>休息一下，喝口水 🍵 想继续就换一组，想放松就去玩个游戏，都可以～</p><div class="row"><button class="btn primary" id="qRestNext">换一组</button><button class="btn" id="qRestGame">🎮 玩个游戏</button></div>`;
+  box.hidden = false;
+  $('#qRestNext').onclick = drawSet; $('#qRestGame').onclick = () => setView('game');
+}
+new MutationObserver(() => { if (ONE_Q.matches) qDots(); qRestCheck(); }).observe($('#qList'), { subtree: true, attributes: true, attributeFilter: ['class'] });
 
 function renderQ(q, no) {
   const m = modOf(q.mod);

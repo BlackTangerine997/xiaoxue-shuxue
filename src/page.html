@@ -282,7 +282,7 @@ html[data-theme="dark"] #v-lab,html[data-theme="dark"] .mod{--mc:hsl(var(--mh) 7
 .labbody{min-width:0}
 .modhead details.why>summary{font-weight:700;font-size:13.5px}
 .modhead details.why>div{margin-top:6px;line-height:1.8}
-.foldhint{display:none;margin:0 0 12px;padding:8px 12px;border-radius:10px;background:var(--mt);border:1px dashed var(--mc);font-size:13.5px;line-height:1.7}
+.foldhint{display:block;margin:0 0 12px;padding:8px 12px;border-radius:10px;background:var(--mt);border:1px dashed var(--mc);font-size:13.5px;line-height:1.7}
 @media (max-width:1060px){.foldhint{display:block}.lab{gap:10px}.stack,.side{gap:10px}}
 /* ===== 原理动画 ===== */
 .animcard .astage{border-radius:12px;background:rgb(var(--k51));border:1px solid var(--line);padding:4px}
@@ -468,6 +468,21 @@ footer a{display:inline-flex;align-items:center;color:var(--muted)}
   .qsvg .it{font-size:18px}
   .qbody .fig{width:calc(100% + 12px)}
 }
+/* ====== 减压：每次只学一小步 ====== */
+.today{padding:16px 20px;background:linear-gradient(135deg,rgba(var(--k8),.10),rgba(var(--k10),.10));border:1px solid var(--line2)}
+.today .t-h{font-size:18px;font-weight:700;line-height:1.5}
+.today .t-h b{color:var(--cyan)}
+.today .t-s{margin:4px 0 10px;color:var(--muted);font-size:14px}
+.today .t-opts{display:flex;flex-wrap:wrap;gap:8px}
+.today .t-opts .btn{min-height:42px}
+.today .t-star{margin-top:10px;font-size:13px;color:var(--muted)}
+.mod .rec{grid-column:1/-1;justify-self:start;font-size:11.5px;font-weight:700;color:var(--mc);background:var(--mb);border-radius:999px;padding:1px 8px}
+.gentle{margin:4px 0 8px;font-size:13.5px;color:var(--muted)}
+.qprog .bar,.qprog .stats{display:none}
+.qrest{margin-top:12px;padding:16px 18px;text-align:center;background:rgba(var(--k8),.08);border:1px solid var(--line2)}
+.qrest b{font-size:17px}
+.qrest p{margin:6px 0 10px;color:var(--muted);font-size:14px}
+.qrest .row{justify-content:center;display:flex;gap:8px;flex-wrap:wrap}
 /* ====== 手机端精简：少一点装饰、一次只看一件事 ====== */
 .qpager{position:sticky;bottom:0;display:flex;align-items:center;gap:8px;padding:8px 10px;margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 -4px 14px rgba(0,0,0,.08);z-index:6}
 .qpager[hidden]{display:none}
@@ -518,6 +533,12 @@ body.qone #qList .q:not(.qcur){display:none}
   .gcard .gtag{justify-self:start;font-size:11.5px;padding:1px 8px}
   .gcard .gdesc{font-size:12.5px;line-height:1.5}
   .gcard .gfoot{grid-column:1/-1;display:flex;justify-content:space-between;font-size:12px;margin-top:2px}
+  .today{padding:12px}
+  .today .t-h{font-size:16px}
+  .today .t-s{font-size:13px;margin:2px 0 8px}
+  .today .t-opts{gap:6px}
+  .today .t-opts .btn{min-height:38px;font-size:13.5px;padding:6px 12px}
+  .today .t-star{display:none}
   .modhead{margin-bottom:10px}
   .qtop .stats{display:none}
   .qtop .bar{height:7px}
@@ -557,10 +578,11 @@ body.qone #qList .q:not(.qcur){display:none}
 <main>
 <!-- ================= Tab 1 : 学习实验室 ================= -->
 <section class="view" id="v-lab">
-  <details class="card map" id="map" open>
+  <div class="card today" id="today"></div>
+  <details class="card map" id="map">
     <summary class="map-h">
       <span class="lesson-ico">🗺️</span>
-      <span class="lesson-tt"><b>知识地图 · 9 个模块</b><small>婷菲，建议从上往下按顺序学。每个模块都有：图文讲解 → 动手实验 → 6 道闯关题<span class="lesson-more">。进度条表示该模块“第一次就做对”的题数。</span></small></span>
+      <span class="lesson-tt"><b>想换个内容？看看全部地图</b><small>不用一口气学完，想学哪个点哪个，每个模块都是：看图 → 玩一玩 → 做几题</small></span>
       <span class="pill strong" id="mapProg"></span>
     </summary>
     <div class="mods" id="mods"></div>
@@ -595,7 +617,8 @@ body.qone #qList .q:not(.qcur){display:none}
   <div class="card qtop">
     <div class="qfilter" id="qFilter" role="group" aria-label="选择模块"></div>
     <div class="qprog">
-      <div class="big">已攻克 <em id="qOk">0</em> / <span id="qAll">0</span> 题<small id="qScope"></small></div>
+      <div class="big">⭐ 已点亮 <em id="qOk">0</em> 颗<small id="qScope"></small><span id="qAll" hidden></span></div>
+      <p class="gentle">一组只有 5 题，做不完也没关系，随时可以休息 🍵</p>
       <div class="bar"><i id="qBar"></i></div>
       <div class="stats">
         <span><i class="dotc" style="background:var(--green)"></i>已做对 <b id="sOk">0</b></span>
@@ -615,6 +638,7 @@ body.qone #qList .q:not(.qcur){display:none}
     <p id="storageNote" role="status"></p>
   </div>
   <div class="qlist" id="qList"></div>
+  <div class="card qrest" id="qRest" hidden></div>
   <div class="qpager" id="qPager" hidden>
     <button class="btn" id="qPrev">‹ 上一题</button>
     <div class="qdots" id="qDots" aria-hidden="true"></div>
