@@ -285,7 +285,6 @@ html[data-theme="dark"] #v-lab,html[data-theme="dark"] .mod{--mc:hsl(var(--mh) 7
 .modhead details.why>summary{font-weight:700;font-size:13.5px}
 .modhead details.why>div{margin-top:6px;line-height:1.8}
 .foldhint{display:none;margin:0 0 12px;padding:8px 12px;border-radius:10px;background:var(--mt);border:1px dashed var(--mc);font-size:13.5px;line-height:1.7}
-@media (max-width:720px){.map-h .lesson-tt small{display:none}}
 @media (max-width:1060px){.foldhint{display:block}.lab{gap:10px}.stack,.side{gap:10px}}
 /* ===== 原理动画 ===== */
 .animcard .astage{border-radius:12px;background:rgb(var(--k51));border:1px solid var(--line);padding:4px}
@@ -445,20 +444,14 @@ footer a{display:inline-flex;align-items:center;color:var(--muted)}
   .top-in{gap:6px;padding-block:6px}
   .brand{width:100%;gap:9px;line-height:1.4}
   .brand>div:last-child{min-width:0}
-  .brand h1{font-size:16px}
-  .brand p{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tabs{width:100%;padding:2px}
   .tab{flex:1;padding:5px}
   .mods{grid-template-columns:1fr 1fr;gap:8px;padding:10px}
   .mod{grid-template-columns:1fr;padding:8px 10px;gap:2px}
   .mod .mi{grid-row:auto;width:auto;height:auto;background:none;font-size:20px;justify-content:start}
   .mod .mg{display:none}
-  .modhead{padding:12px}
-  .modhead h2{font-size:17px}
-  .modnav{width:100%}.modnav .btn{flex:1}
+  .modhead h2{font-size:16px}
   .lab{gap:12px}
-  .labcard,.q,.qtop,.pad{padding:12px}
-  .qtop{gap:10px}
   .qtop .row{width:100%}
   .qtop .row button{flex:auto;padding-inline:6px}
   .rules summary{display:flex;justify-content:space-between;color:var(--text);font-weight:600}
@@ -477,6 +470,62 @@ footer a{display:inline-flex;align-items:center;color:var(--muted)}
   .qsvg .it{font-size:18px}
   .qbody .fig{width:calc(100% + 12px)}
 }
+/* ====== 手机端精简：少一点装饰、一次只看一件事 ====== */
+.qpager{position:sticky;bottom:0;display:flex;align-items:center;gap:8px;padding:8px 10px;margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 -4px 14px rgba(0,0,0,.08);z-index:6}
+.qpager[hidden]{display:none}
+.qpager .btn{flex:none;min-height:40px;padding:6px 14px}
+.qdots{flex:1;display:flex;justify-content:center;gap:7px}
+.qdots i{width:11px;height:11px;border-radius:50%;background:var(--line2)}
+.qdots i.ok{background:var(--green)}.qdots i.redo{background:var(--coral)}
+.qdots i.cur{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--cyan)}
+body.qone #qList .q:not(.qcur){display:none}
+@media (max-width:720px){
+  .brand p{display:none}
+  .brand h1{font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .logo{width:32px;height:32px}
+  .map-h,.lesson-h{padding:9px 12px;gap:8px}
+  .map-h .lesson-ico,.lesson-h .lesson-ico{display:none}
+  .lesson-tt b{font-size:14.5px}
+  .lesson-tt small,.map-h .lesson-tt small{display:none}
+  .map-h .pill.strong{font-size:12px;padding:2px 8px}
+  .modhead{padding:10px 12px;gap:6px 10px;margin-bottom:0}
+  .modhead .mh-t{min-width:0;flex-basis:100%;gap:8px}
+  .modhead .mh-t>div{min-width:0}
+  .modhead .mh-t span{font-size:24px}
+  .modhead .units{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .modhead .units i{white-space:nowrap;font-size:11.5px}
+  .modnav{width:auto}
+  .modnav .btn{padding:5px 10px;font-size:13px;min-height:32px}
+  .modhead .why{padding:6px 10px}
+  .foldhint{border:none;background:none;padding:0 4px;margin:0;font-size:12.5px;color:var(--muted)}
+  .labcard,.sidebox,#principle{padding:9px 12px}
+  .foldcard>summary h3,#principle>summary h3{font-size:14.5px}
+  summary::after{font-size:11.5px;padding:1px 9px}
+  .foldcard>summary.card-h{min-height:30px}
+  .gotoq{margin-top:8px;padding:10px 12px;font-size:13.5px}
+  footer{padding:0 12px 20px;font-size:11.5px}
+  footer span{display:none}
+  .qfilter{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .qfilter .btn{flex:none;white-space:nowrap;min-height:32px;padding:3px 10px;font-size:12.5px}
+  .qtop{padding:10px 12px;gap:8px}
+  .qprog .big{font-size:15px}
+  .qtop .row .snd,.qtop .row .danger{flex:none;font-size:12px;padding:4px 8px;min-height:32px}
+  .qlist{margin-top:10px}
+  .q{padding:12px}
+  .glist{gap:8px}
+  .gcard{display:grid;grid-template-columns:46px minmax(0,1fr);gap:2px 10px;align-items:center;padding:10px 12px;text-align:left}
+  .gcard .gico{grid-row:1/4;font-size:32px;align-self:start}
+  .gcard .gico>*{max-width:40px;max-height:40px}
+  .gcard .gname{font-size:16px}
+  .gcard .gtag{justify-self:start;font-size:11.5px;padding:1px 8px}
+  .gcard .gdesc{font-size:12.5px;line-height:1.5}
+  .gcard .gfoot{grid-column:1/-1;display:flex;justify-content:space-between;font-size:12px;margin-top:2px}
+  .modhead{margin-bottom:10px}
+  .qtop .stats{display:none}
+  .qtop .bar{height:7px}
+  .ghead{padding:10px 12px}.ghead h2{font-size:17px;margin:0}.ghead p{font-size:13px;margin:4px 0 0}
+}
+
 </style>
 </head>
 <body>
@@ -526,7 +575,7 @@ footer a{display:inline-flex;align-items:center;color:var(--muted)}
     </summary>
     <div class="lesson-body" id="lessonBody"></div>
   </details>
-  <p class="foldhint">👇 下面每张卡片都能<b>点一下展开</b>，想玩哪个就打开哪个；用完再点一下收起来，页面就不会拉得很长。</p>
+  <p class="foldhint">👇 点卡片标题就展开，用完再点收起</p>
   <div class="lab">
     <div class="stack" id="labStack"></div>
     <aside class="side">
@@ -568,6 +617,11 @@ footer a{display:inline-flex;align-items:center;color:var(--muted)}
     <p id="storageNote" role="status"></p>
   </div>
   <div class="qlist" id="qList"></div>
+  <div class="qpager" id="qPager" hidden>
+    <button class="btn" id="qPrev">‹ 上一题</button>
+    <div class="qdots" id="qDots" aria-hidden="true"></div>
+    <button class="btn primary" id="qNextQ">下一题 ›</button>
+  </div>
 </section>
 
 <!-- ================= Tab 3 : 数学游戏 ================= -->
@@ -2649,6 +2703,7 @@ function showDone() {
   const m = qFilter === 'all' ? null : modOf(qFilter), idx = m ? MODS.indexOf(m) : -1, next = m && MODS[idx + 1];
   $('#qList').innerHTML = `<div class="card done"><h2>🎉 ${NAME}太厉害了！${m ? `「${m.name}」${m.qs.length} 题` : `全部 ${questionBank.length} 题`}全部攻克！</h2><p class="note">${next ? `接着学下一个模块：${next.ico} ${next.name}。` : '可以点“重置全部做题记录”再刷一遍，或者回到学习实验室复习。'}</p>${next ? `<p><button class="btn primary" id="bNextMod">去学「${SHORT[next.id]}」→</button></p>` : ''}</div>`;
   if (next) $('#bNextMod').onclick = () => { selectModule(next.id); setView('lab'); };
+  qShow(0);
   window.scrollTo(0, 0);
 }
 function drawSet() {
@@ -2660,8 +2715,32 @@ function drawSet() {
   if (!pick.length) return showDone();
   const box = $('#qList'); box.innerHTML = '';
   pick.forEach((q, i) => box.appendChild(renderQ(q, i + 1)));
+  qShow(0);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+/* 手机上一次只显示一道题，底部翻页条切换（电脑上仍是整组题一起排开） */
+const ONE_Q = matchMedia('(max-width:720px)');
+let qi = 0;
+function qDots() {
+  const qs = $$('#qList .q');
+  $('#qDots').innerHTML = qs.map((q, k) => { const s = $('.qst', q).classList; return `<i class="${k === qi ? 'cur ' : ''}${s.contains('ok') ? 'ok' : s.contains('redo') ? 'redo' : ''}"></i>`; }).join('');
+}
+function qShow(i, scroll) {
+  const qs = $$('#qList .q'), on = ONE_Q.matches && qs.length > 0;
+  qi = Math.max(0, Math.min(qs.length - 1, i));
+  document.body.classList.toggle('qone', on);
+  qs.forEach((q, k) => q.classList.toggle('qcur', k === qi));
+  $('#qPager').hidden = !on;
+  if (!on) return;
+  $('#qPrev').disabled = qi === 0;
+  $('#qNextQ').textContent = qi === qs.length - 1 ? '换一组 ›' : '下一题 ›';
+  qDots();
+  if (scroll) window.scrollTo({ top: Math.max(0, $('#qList').getBoundingClientRect().top + scrollY - 56), behavior: 'smooth' });
+}
+$('#qPrev').addEventListener('click', () => qShow(qi - 1, true));
+$('#qNextQ').addEventListener('click', () => { if (qi >= $$('#qList .q').length - 1) drawSet(); else qShow(qi + 1, true); });
+ONE_Q.addEventListener('change', () => qShow(qi));
+new MutationObserver(() => { if (ONE_Q.matches) qDots(); }).observe($('#qList'), { subtree: true, attributes: true, attributeFilter: ['class'] });
 
 function renderQ(q, no) {
   const m = modOf(q.mod);
@@ -3522,7 +3601,7 @@ window.mkAnimCards = id => (ANIMS[id] || []).map(animCard);
 })();
 
 /* 所有脚本都加载完后再初始化 */
-if (matchMedia('(max-width:720px)').matches) $('#map').open = false;
+if (matchMedia('(max-width:720px)').matches) { $('#map').open = false; $('.rules').open = false; }
 selectModule(curMod);
 renderFilter();
 drawSet();

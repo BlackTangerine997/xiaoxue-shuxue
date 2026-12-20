@@ -275,6 +275,7 @@ function showDone() {
   const m = qFilter === 'all' ? null : modOf(qFilter), idx = m ? MODS.indexOf(m) : -1, next = m && MODS[idx + 1];
   $('#qList').innerHTML = `<div class="card done"><h2>🎉 ${NAME}太厉害了！${m ? `「${m.name}」${m.qs.length} 题` : `全部 ${questionBank.length} 题`}全部攻克！</h2><p class="note">${next ? `接着学下一个模块：${next.ico} ${next.name}。` : '可以点“重置全部做题记录”再刷一遍，或者回到学习实验室复习。'}</p>${next ? `<p><button class="btn primary" id="bNextMod">去学「${SHORT[next.id]}」→</button></p>` : ''}</div>`;
   if (next) $('#bNextMod').onclick = () => { selectModule(next.id); setView('lab'); };
+  qShow(0);
   window.scrollTo(0, 0);
 }
 function drawSet() {
@@ -286,8 +287,32 @@ function drawSet() {
   if (!pick.length) return showDone();
   const box = $('#qList'); box.innerHTML = '';
   pick.forEach((q, i) => box.appendChild(renderQ(q, i + 1)));
+  qShow(0);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+/* 手机上一次只显示一道题，底部翻页条切换（电脑上仍是整组题一起排开） */
+const ONE_Q = matchMedia('(max-width:720px)');
+let qi = 0;
+function qDots() {
+  const qs = $$('#qList .q');
+  $('#qDots').innerHTML = qs.map((q, k) => { const s = $('.qst', q).classList; return `<i class="${k === qi ? 'cur ' : ''}${s.contains('ok') ? 'ok' : s.contains('redo') ? 'redo' : ''}"></i>`; }).join('');
+}
+function qShow(i, scroll) {
+  const qs = $$('#qList .q'), on = ONE_Q.matches && qs.length > 0;
+  qi = Math.max(0, Math.min(qs.length - 1, i));
+  document.body.classList.toggle('qone', on);
+  qs.forEach((q, k) => q.classList.toggle('qcur', k === qi));
+  $('#qPager').hidden = !on;
+  if (!on) return;
+  $('#qPrev').disabled = qi === 0;
+  $('#qNextQ').textContent = qi === qs.length - 1 ? '换一组 ›' : '下一题 ›';
+  qDots();
+  if (scroll) window.scrollTo({ top: Math.max(0, $('#qList').getBoundingClientRect().top + scrollY - 56), behavior: 'smooth' });
+}
+$('#qPrev').addEventListener('click', () => qShow(qi - 1, true));
+$('#qNextQ').addEventListener('click', () => { if (qi >= $$('#qList .q').length - 1) drawSet(); else qShow(qi + 1, true); });
+ONE_Q.addEventListener('change', () => qShow(qi));
+new MutationObserver(() => { if (ONE_Q.matches) qDots(); }).observe($('#qList'), { subtree: true, attributes: true, attributeFilter: ['class'] });
 
 function renderQ(q, no) {
   const m = modOf(q.mod);
