@@ -26,7 +26,8 @@ let currentView = 'lab';
 function setView(v) {
   currentView = v;
   $$('.tab').forEach(x => x.classList.toggle('on', x.dataset.view === v));
-  $('#v-lab').hidden = v !== 'lab'; $('#v-quiz').hidden = v !== 'quiz';
+  $('#v-lab').hidden = v !== 'lab'; $('#v-quiz').hidden = v !== 'quiz'; $('#v-game').hidden = v !== 'game';
+  if (window.GAME_UI) { if (v === 'game') GAME_UI.list(); else GAME_UI.stop(); }  // 离开游戏页时停掉计时器
   window.scrollTo(0, 0);
 }
 $$('.tab').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
@@ -34,8 +35,9 @@ $$('.tab').forEach(b => b.addEventListener('click', () => setView(b.dataset.view
 /* ---------- 知识地图 + 模块切换 ---------- */
 let curMod = modOf(lsGet('mod', 'm1')) ? lsGet('mod', 'm1') : 'm1';
 let labActs = {};
+const HUE = { m1: 210, m2: 172, m3: 285, m4: 28, m5: 338, m6: 140, m7: 50, m8: 248, m9: 90 };
 function renderMap() {
-  $('#mods').innerHTML = MODS.map((m, i) => { const s = modStat(m.id); return `<button class="mod${m.id === curMod ? ' on' : ''}" data-m="${m.id}"><span class="mi">${m.ico}</span><span class="mn"><em>${i + 1}</em>${m.name}</span><span class="mg">${m.grades} · 已做对 ${s.ok}/${s.all}</span><span class="mb"><i style="width:${s.ok / s.all * 100}%"></i></span></button>`; }).join('');
+  $('#mods').innerHTML = MODS.map((m, i) => { const s = modStat(m.id); return `<button class="mod${m.id === curMod ? ' on' : ''}" data-m="${m.id}" style="--mh:${HUE[m.id]}"><span class="mi">${m.ico}</span><span class="mn"><em>${i + 1}</em>${m.name}</span><span class="mg">${m.grades} · 已做对 ${s.ok}/${s.all}</span><span class="mb"><i style="width:${s.ok / s.all * 100}%"></i></span></button>`; }).join('');
   $$('#mods .mod').forEach(b => b.addEventListener('click', () => { selectModule(b.dataset.m); $('#modHead').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
   const ok = questionBank.filter(q => rec[q.id] === 'ok').length;
   $('#mapProg').textContent = `总进度 ${ok}/${questionBank.length}`;
@@ -46,22 +48,41 @@ function selectModule(id) {
   renderMap();
   $('#modHead').innerHTML = `<div class="mh-t"><span>${m.ico}</span><div><h2>模块 ${idx + 1}　${m.name}</h2><div class="units">${m.units.map(u => `<i>${u}</i>`).join('')}</div></div></div>
     <div class="modnav"><button class="btn" id="bPrev" ${idx === 0 ? 'disabled' : ''}>← 上一模块</button><button class="btn" id="bNext" ${idx === MODS.length - 1 ? 'disabled' : ''}>下一模块 →</button></div>
-    <p class="why">${m.why}</p>`;
+    <details class="why" ${NARROW.matches ? '' : 'open'}><summary>${(m.why.match(/^<b>(.*?)<\/b>/) || [0, '和初一的关系：'])[1].replace(/[：:]$/, '')}</summary><div>${m.why.replace(/^<b>.*?<\/b>/, '')}</div></details>`;
+  $('#v-lab').style.setProperty('--mh', HUE[id]);
   $('#bPrev').onclick = () => selectModule(MODS[idx - 1].id);
   $('#bNext').onclick = () => selectModule(MODS[idx + 1].id);
   buildLesson(m);
   $('#rules').innerHTML = m.rules;
-  $('aside.side').prepend($('#labSide')); // 先放回右栏，避免重建实验时被清掉
+  $('aside.side').prepend($('#sideBox')); // 先放回右栏，避免重建实验时被一起清掉
   labActs = m.lab.build($('#labStack'), $('#labSide')) || {};
+  if (window.mkAnimCards) mkAnimCards(id).forEach(c => $('#labStack').append(c));
+  foldLab();
   placeSide();
+  $('#principle').open = !NARROW.matches;
   $('#bGoQ').textContent = `去做「${SHORT[id]}」闯关题 →`;
 }
 /* 窄屏时把调节面板放到第一个实验卡片正下方，图和滑块挨在一起 */
 const NARROW = matchMedia('(max-width:1060px)');
 function placeSide() {
-  const side = $('#labSide'), first = $('#labStack > .card');
+  const side = $('#sideBox'), first = $('#labStack > .card');
   if (NARROW.matches && first) first.after(side); else $('aside.side').prepend(side);
 }
+/* 把每个实验卡片做成可折叠的：电脑上默认全开，手机上默认全收起 */
+function foldLab() {
+  const narrow = NARROW.matches;
+  $$('#labStack > .labcard').forEach((c, ci) => {
+    const h = c.querySelector(':scope > h3'); if (!h) return;
+    const d = document.createElement('details'), sm = document.createElement('summary'), body = document.createElement('div');
+    d.className = c.className + ' foldcard'; sm.className = 'card-h'; sm.appendChild(h); body.className = 'labbody';
+    while (c.firstChild) body.appendChild(c.firstChild);
+    d.append(sm, body); c.replaceWith(d);
+    d.open = !narrow;
+    if (ci === 0) d.addEventListener('toggle', () => { if (d.open && NARROW.matches) $('#sideBox').open = true; });   // 只有挨着调节面板的第一张卡才联动
+  });
+  $('#sideBox').open = !narrow;
+}
+const openLab = () => $$('#labStack details.foldcard, #sideBox').forEach(d => { d.open = true; });
 NARROW.addEventListener('change', placeSide);
 function buildLesson(m) {
   $('#lessonTitle').textContent = '课程讲解：' + m.name;
@@ -73,7 +94,7 @@ function buildLesson(m) {
       <div class="sec-body"><div><div class="life"><span>🏠 生活里见过吗？</span>${l.life}</div>${l.html}${l.btn ? `<button class="btn try" data-act="${l.btn[0]}">${l.btn[1]}</button>` : ''}</div><div class="fig">${l.fig()}</div></div>
     </details>`).join('');
   $$('.lesson-nav button', body).forEach(b => b.addEventListener('click', () => { const d = $('#sec' + b.dataset.i); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
-  $$('.try', body).forEach(b => b.addEventListener('click', () => { const f = labActs[b.dataset.act]; if (f) f(); }));
+  $$('.try', body).forEach(b => b.addEventListener('click', () => { const f = labActs[b.dataset.act]; openLab(); if (f) f(); }));
 }
 $('#bGoQ').addEventListener('click', () => { setFilter(curMod); setView('quiz'); });
 
@@ -198,6 +219,7 @@ const FX = (() => {
   function setSound(on) { try { localStorage.setItem(SND_KEY, on ? 'on' : 'off'); } catch (e) { } }
   return {
     soundOn, setSound,
+    beep(ok) { ok ? tone([659.25, 987.77], .08, .28, .05) : tone([311.13, 329.63], 0, .35, .04, 'triangle'); },
     correct(optEl, kind, text) {
       // 音效：和谐的大三和弦 = “两边相等”的和谐感；方块落下是一串上行音
       if (kind === 'blocks') tone([523.25, 587.33, 659.25, 783.99], .07, .35, .06); else if (kind === 'pie') tone([523.25, 659.25, 783.99, 1046.5], .09, .45, .06); else tone([392, 523.25, 659.25], 0, .7, .06);
@@ -374,7 +396,3 @@ $('#bClear').addEventListener('click', () => {
   if (!confirm('确定要清空全部做题记录吗？清空后所有题目都会重新变为“未做”。')) return;
   rec = {}; store.save(rec); drawSet();
 });
-if (matchMedia('(max-width:720px)').matches) $('#map').open = false;
-selectModule(curMod);
-renderFilter();
-drawSet();

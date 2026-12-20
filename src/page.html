@@ -172,6 +172,127 @@ input[type=range]{display:block;width:100%;accent-color:rgb(var(--k8));margin:0;
 .keypad .key.op{color:var(--cyan);font-size:20px}
 .keypad .key.primary{font-size:14.5px}
 .keypad .key[data-k="清空"]{font-size:14.5px}
+/* ===== 数学游戏 ===== */
+.ghead h2{margin:0 0 4px;font-size:20px} .ghead p{margin:0;color:var(--muted);font-size:14px}
+.ghead{margin-bottom:16px}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.gcard{display:flex;flex-direction:column;gap:6px;padding:16px;text-align:left;cursor:pointer;color:var(--text);font:inherit;transition:transform .15s,border-color .15s}
+.gcard:hover,.gcard:focus-visible{transform:translateY(-3px);border-color:var(--cyan);outline:none}
+.gico{font-size:34px;line-height:1.1}
+.gname{font-size:18px}
+.gtag{align-self:flex-start;font-size:12.5px;padding:2px 10px;border-radius:999px;background:rgba(var(--k8),.13);color:var(--cyan);font-weight:700}
+.gdesc{font-size:13.8px;color:var(--muted);line-height:1.6;flex:1}
+.gdesc b{color:var(--text)}
+.gfoot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:13px}
+.gbest{color:var(--muted)} .gplay{color:var(--cyan);font-weight:700}
+.gstage{padding:16px 18px}
+.gbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gbar .gico{font-size:26px} .gbar b{font-size:17px}
+.gprog{margin-left:auto;font-size:14px;color:var(--muted)} .gprog b{color:var(--text)}
+.ghow{margin:10px 0 6px;padding:9px 12px;border-radius:10px;background:rgba(var(--k10),.08);border:1px solid rgba(var(--k10),.25);font-size:14px;line-height:1.7}
+.gbody{min-height:200px;padding:6px 0}
+.gq{font-size:18px;line-height:1.8;margin:6px 0 10px;text-align:center}
+.gcenter{justify-content:center;margin:10px 0}
+.gfb{margin-top:10px;border-radius:12px;font-size:15px;line-height:1.8}
+.gfb.ok,.gfb.bad{padding:10px 14px}
+.gfb.ok{background:rgba(var(--k11),.1);border:1px solid rgba(var(--k11),.45)}
+.gfb.bad{background:rgba(var(--k12),.08);border:1px solid rgba(var(--k12),.4)}
+.gfb-h{font-weight:700} .gfb.ok .gfb-h{color:var(--green)} .gfb.bad .gfb-h{color:var(--red)}
+.gfb-x{margin-top:4px;color:var(--text)}
+.gnext{justify-content:center;margin-top:10px}
+.btn.good,.opt.good{border-color:var(--green)!important;background:rgba(var(--k11),.18)!important}
+.btn.nope{border-color:var(--red)!important;background:rgba(var(--k12),.15)!important}
+.gopt{min-height:46px;padding:8px 16px;font-size:16px}
+/* 符号侦探 */
+.opsq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;padding:18px 6px}
+.onum{font-size:32px;font-weight:700}
+.onum.tgt{color:var(--cyan)}
+.obox{width:54px;height:54px;border-radius:14px;border:3px dashed var(--gold);background:rgba(var(--k10),.1);color:var(--gold);font:700 28px inherit;cursor:pointer;transition:transform .12s}
+.obox:hover:not(:disabled){transform:scale(1.08)}
+.obox.set{border-style:solid;color:var(--text)}
+.obox.good{border-color:var(--green);background:rgba(var(--k11),.2)}
+.obox.nope{border-color:var(--red);background:rgba(var(--k12),.15)}
+/* 青蛙数轴 */
+.gline .gtick{cursor:pointer}
+.gline .gtick .hit{fill:transparent}
+.gline .gtick circle{fill:rgb(var(--k51));stroke:var(--line2);stroke-width:2.5;transition:fill .15s}
+.gline .gtick:hover circle,.gline .gtick:focus-visible circle{stroke:var(--cyan);fill:rgba(var(--k8),.25);outline:none}
+.gline .gtick.zero circle{stroke:var(--gold)}
+.gline .gtick.good circle{fill:var(--green);stroke:var(--green)}
+.gline .gtick.nope circle{fill:var(--red);stroke:var(--red)}
+.gline .gtick.sel circle{fill:rgba(var(--k8),.45);stroke:var(--cyan);stroke-width:4}
+/* 分数大比拼 */
+.fduel{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:6px 0}
+.fbig{min-width:110px;padding:14px 18px;border-radius:16px;border:2px solid var(--line2);background:var(--panel2);color:var(--text);font-size:30px;cursor:pointer;font-family:inherit}
+.fbig:hover:not(:disabled){border-color:var(--cyan);transform:translateY(-2px)}
+.fbig.good{border-color:var(--green);background:rgba(var(--k11),.18)} .fbig.nope{border-color:var(--red);background:rgba(var(--k12),.15)}
+.fbig .fr{font-size:1em}
+.fsame{min-height:48px}
+/* 质数打地鼠 */
+.mtop{display:flex;align-items:center;gap:12px;font-size:15px}
+.mbar{flex:1;height:12px} .mbar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--cyan),var(--green));transition:width .1s linear}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:430px;margin:14px auto}
+.hole{position:relative;height:104px;border-radius:18px 18px 46% 46%/18px 18px 22% 22%;border:3px solid var(--line2);background:rgba(var(--k16),.06);overflow:hidden;cursor:pointer;padding:0;color:var(--text)}
+.hole::after{content:"";position:absolute;left:8%;right:8%;bottom:0;height:22px;border-radius:50%/60%;background:rgba(var(--k17),.35)}
+.mole{position:absolute;left:0;right:0;bottom:-100%;display:flex;flex-direction:column;align-items:center;transition:bottom .16s;font-size:36px;line-height:1;z-index:1}
+.mole b{font-size:25px;margin-top:2px;padding:0 10px;border-radius:10px;background:var(--panel);border:2px solid var(--gold)}
+.hole.up .mole{bottom:8px}
+.hole.good{border-color:var(--green);background:rgba(var(--k11),.2)} .hole.nope{border-color:var(--red);background:rgba(var(--k12),.2)}
+.mlog{min-height:48px;text-align:center;font-size:15px;line-height:1.7;margin-top:4px;color:var(--muted)}
+.mlog.ok{color:var(--green)} .mlog.bad{color:var(--red)}
+.msum{text-align:left;font-size:14.5px;line-height:1.8;margin:8px auto;max-width:520px}
+.msum ul{margin:2px 0 6px;padding-left:22px}
+/* 折扣小超市 */
+.shops{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.shop{padding:12px;border-radius:14px;border:2px solid var(--line2);background:var(--panel2);text-align:center;display:flex;flex-direction:column;gap:6px}
+.shop-h{font-weight:700} .shop-i{font-size:22px} .shop-p{font-size:15px;color:var(--muted)} .shop-p b{color:var(--text);font-size:20px}
+.shop-tag{display:inline-block;align-self:center;padding:3px 14px;border-radius:999px;background:var(--red);color:#fff;font-weight:700;font-size:15px}
+.shop-c{font-size:13.5px;line-height:1.6;color:var(--text);padding:6px;border-radius:8px;background:rgba(var(--k10),.12)}
+/* 结算 */
+.gend{text-align:center;padding:14px 4px}
+.gstars{font-size:46px;letter-spacing:6px} .dimstar{opacity:.3}
+.gend h3{margin:6px 0} .gnew{color:var(--gold);font-weight:700;font-size:16px}
+.gend-btns{justify-content:center;margin-top:12px}
+@media(max-width:520px){.shops{grid-template-columns:1fr}.onum{font-size:26px}.obox{width:46px;height:46px}.fbig{min-width:96px;font-size:26px}.mole{font-size:30px}.hole{height:92px}}
+@media (prefers-reduced-motion:reduce){.mole,.gcard,.obox{transition:none}}
+/* ===== 模块配色：每个模块一种颜色（色相由 --mh 给出） ===== */
+#v-lab,.mod{--mh:210;--mc:hsl(var(--mh) 62% 36%);--mt:hsl(var(--mh) 78% 95%);--mb:hsl(var(--mh) 52% 76%)}
+html[data-theme="dark"] #v-lab,html[data-theme="dark"] .mod{--mc:hsl(var(--mh) 72% 72%);--mt:hsl(var(--mh) 34% 17%);--mb:hsl(var(--mh) 36% 36%)}
+#v-lab .modhead,#v-lab .lesson,#v-lab .labcard,#v-lab #principle,#v-lab .gotoq{background:var(--mt);border:1px solid var(--mb);border-left:7px solid var(--mc)}
+#v-lab .modhead h2,#v-lab .labcard h3,#v-lab .lesson-tt b,#v-lab #principle h3{color:var(--mc)}
+#v-lab .modhead .units i{background:var(--mb);color:var(--mc);font-weight:700}
+#v-lab .modhead .why{background:var(--panel);border-color:var(--mb)}
+#v-lab .modhead .why b{color:var(--mc)}
+#v-lab .sec{background:var(--panel);border-color:var(--mb)}
+#v-lab .sec>summary .no{background:var(--mb);color:var(--mc)}
+#v-lab .lesson[open] .lesson-h{border-bottom-color:var(--mb)}
+#v-lab .rules .law{border-color:var(--mb)}
+#v-lab details:not([open])>summary::after{color:var(--mc);border-color:var(--mc);background:var(--panel)}
+#v-lab details[open]>summary::after{border-color:var(--mb)}
+.mod{background:var(--mt);border:1px solid var(--mb)}
+.mod:hover{border-color:var(--mc)}
+.mod.on{border-color:var(--mc);background:var(--mt);box-shadow:0 0 0 3px var(--mb)}
+.mod .mi{background:var(--mb)}
+.mod .mn em{color:var(--mc)}
+.mod .mb i{background:var(--mc)}
+/* ===== 折叠卡片 ===== */
+.foldcard>summary.card-h,.sidebox>summary.card-h{margin:0;min-height:36px}
+.foldcard[open]>summary.card-h{margin-bottom:8px}
+.foldcard>summary h3{font-size:16px}
+.labbody{min-width:0}
+.modhead details.why>summary{font-weight:700;font-size:13.5px}
+.modhead details.why>div{margin-top:6px;line-height:1.8}
+.foldhint{display:none;margin:0 0 12px;padding:8px 12px;border-radius:10px;background:var(--mt);border:1px dashed var(--mc);font-size:13.5px;line-height:1.7}
+@media (max-width:720px){.map-h .lesson-tt small{display:none}}
+@media (max-width:1060px){.foldhint{display:block}.lab{gap:10px}.stack,.side{gap:10px}}
+/* ===== 原理动画 ===== */
+.animcard .astage{border-radius:12px;background:rgb(var(--k51));border:1px solid var(--line);padding:4px}
+.acap{min-height:3.7em;margin:8px 0 4px;padding:9px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--mb);font-size:14.5px;line-height:1.75}
+.acap b{color:var(--mc)}
+.actl{align-items:center;gap:10px;flex-wrap:nowrap}
+.actl .aseek{flex:1;min-width:80px}
+.avars{margin:2px 0 8px}
+.animcard h3::before{content:""}
 .steplog{margin:8px 0 0;padding-left:22px;font-size:14px;color:var(--muted)}
 .steplog li{margin:2px 0}
 .steplog b{color:var(--text)}
@@ -378,6 +499,7 @@ footer a{display:inline-flex;align-items:center;color:var(--muted)}
     <nav class="tabs" role="tablist">
       <button class="tab on" data-view="lab" role="tab">学习实验室</button>
       <button class="tab" data-view="quiz" role="tab">图文闯关题库</button>
+      <button class="tab" data-view="game" role="tab">🎮 数学游戏</button>
     </nav>
     <button class="btn theme-btn" id="bTheme" title="切换白色 / 深色"></button>
   </div>
@@ -402,10 +524,11 @@ footer a{display:inline-flex;align-items:center;color:var(--muted)}
     </summary>
     <div class="lesson-body" id="lessonBody"></div>
   </details>
+  <p class="foldhint">👇 下面每张卡片都能<b>点一下展开</b>，想玩哪个就打开哪个；用完再点一下收起来，页面就不会拉得很长。</p>
   <div class="lab">
     <div class="stack" id="labStack"></div>
     <aside class="side">
-      <div class="card labcard" id="labSide"></div>
+      <details class="card labcard foldcard sidebox" id="sideBox" open><summary class="card-h"><h3>🎛 调节面板（滑块和按钮）</h3></summary><div id="labSide"></div></details>
       <details class="card pad" id="principle" open>
         <summary class="card-h"><h3>📌 本模块公式卡</h3></summary>
         <div id="rules"></div>
@@ -444,11 +567,21 @@ footer a{display:inline-flex;align-items:center;color:var(--muted)}
   </div>
   <div class="qlist" id="qList"></div>
 </section>
+
+<!-- ================= Tab 3 : 数学游戏 ================= -->
+<section class="view" id="v-game" hidden>
+  <div class="card pad ghead">
+    <h2>🎮 数学游戏</h2>
+    <p>婷菲，学累了就来玩一局！每个游戏都藏着一个知识点，玩完会用图告诉你背后的道理。</p>
+  </div>
+  <div class="glist" id="gList"></div>
+  <div class="card gstage" id="gStage" hidden></div>
+</section>
 </main>
 
 <footer>
   <span>小学数学四～六年级知识闯关 · 单文件离线可用 · 做题记录仅保存在本机浏览器</span>
-  <a href="https://wanzhipeng1995.github.io/ms12-ternary-phase-diagrams/courses/">← 返回课程导航</a>
+  <a href="https://blacktangerine997.github.io/ms12-ternary-phase-diagrams/courses/">← 返回课程导航</a>
 </footer>
 
 <script>

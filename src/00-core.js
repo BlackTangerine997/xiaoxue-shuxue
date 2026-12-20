@@ -147,3 +147,5 @@ const CHEER = [
 let lastCheer = -1;
 const cheer = () => { let i; do i = Math.random() * CHEER.length | 0; while (i === lastCheer && CHEER.length > 1); lastCheer = i; return CHEER[i]; };
 const STREAK_CHEER = { 3: NAME + '连对 3 题，手感火热，小心把题库烧穿 🔥', 5: '连对 5 题！' + NAME + '今天是开了挂吗 🚀', 8: '连对 8 题！建议数学课代表的位置给' + NAME + '留着 👑' };
+
+const ANIMS = {};

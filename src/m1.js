@@ -11,39 +11,60 @@ function areaModel(a, b, c, W = 440, H = 250, nums = true) {
   g += tx(x0 + b * cell / 2, y0 + a * cell / 2 + 6, nums ? `${a}×${b}` : 'a×b', 't b') + tx(x0 + (b + c / 2) * cell, y0 + a * cell / 2 + 6, nums ? `${a}×${c}` : 'a×c', 't b');
   return g;
 }
-/* 运算顺序：分词 + 逐步计算 */
+/* 运算顺序：分词 + 逐步计算（用精确分数计算，避免 0.3333×3 这类误差） */
+const gcdB = (a, b) => { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) [a, b] = [b, a % b]; return a; };
+const FR = (n, d = 1n) => { if (d < 0n) { n = -n; d = -d; } const g = gcdB(n, d) || 1n; return { n: n / g, d: d / g, fr: 1 }; };
+const isN = x => !!(x && x.fr);
+const dec = str => { const [a, b = ''] = str.split('.'); return FR(BigInt(a + b), 10n ** BigInt(b.length)); };
+const isZero = x => x.n === 0n;
+const isInt = x => x.d === 1n;
+const terminating = x => { let d = x.d; while (d % 2n === 0n) d /= 2n; while (d % 5n === 0n) d /= 5n; return d === 1n; };
 function tokenize(s) {
   s = s.replace(/[*xX]/g, '×').replace(/[\/]/g, '÷').replace(/[-–—]/g, '−').replace(/[（]/g, '(').replace(/[）]/g, ')').replace(/\s+/g, '');
   const out = []; let i = 0;
   while (i < s.length) {
     const m = s.slice(i).match(/^\d+(\.\d+)?/);
-    if (m) { out.push(+m[0]); i += m[0].length; continue; }
+    if (m) { if (m[0].replace('.', '').length > 12) throw new Error('数字太长啦，最多 12 位'); out.push(dec(m[0])); i += m[0].length; continue; }
     if ('+−×÷()'.includes(s[i])) { out.push(s[i]); i++; continue; }
     throw new Error('只能输入数字、+ − × ÷ 和括号');
   }
   // 语法检查：递归下降
   let p = 0;
-  const operand = () => { if (out[p] === '(') { p++; expr(); if (out[p] !== ')') throw new Error('括号没有配对'); p++; } else if (typeof out[p] === 'number') p++; else throw new Error('算式不完整'); };
+  const operand = () => { if (out[p] === '(') { p++; expr(); if (out[p] !== ')') throw new Error('括号没有配对'); p++; } else if (isN(out[p])) p++; else throw new Error('算式不完整'); };
   const expr = () => { operand(); while ('+−×÷'.includes(out[p]) && out[p] !== undefined) { p++; operand(); } };
   expr(); if (p !== out.length) throw new Error('算式写法有误');
   if (out.length < 3) throw new Error('至少要有一个运算符');
   return out;
 }
 function normalize(t) { // 去掉只包着一个数的括号
-  for (let i = 0; i + 2 < t.length; i++) if (t[i] === '(' && typeof t[i + 1] === 'number' && t[i + 2] === ')') { t.splice(i, 3, t[i + 1]); i = -1; }
+  for (let i = 0; i + 2 < t.length; i++) if (t[i] === '(' && isN(t[i + 1]) && t[i + 2] === ')') { t.splice(i, 3, t[i + 1]); i = -1; }
   return t;
 }
-function nextOp(t) {
-  let l = 0, r = t.length;
-  const close = t.indexOf(')');
-  if (close >= 0) { r = close; l = t.lastIndexOf('(', close) + 1; }
-  let i = -1;
-  for (let k = l; k < r; k++) if (t[k] === '×' || t[k] === '÷') { i = k; break; }
-  if (i < 0) for (let k = l; k < r; k++) if (t[k] === '+' || t[k] === '−') { i = k; break; }
-  return i;
+/* 所有“最里面的括号”（彼此独立，可以任意先算哪个）；没有括号就是整条算式 */
+function groupsOf(t) {
+  const G = [];
+  for (let c = 0; c < t.length; c++) if (t[c] === ')') { const l = t.lastIndexOf('(', c); if (l >= 0 && !t.slice(l + 1, c).includes('(') && !t.slice(l + 1, c).includes(')')) G.push({ l: l + 1, r: c, par: true }); }
+  return G.length ? G : [{ l: 0, r: t.length, par: false }];
 }
-const showN = n => (n < 0 ? MINUS : '') + fmt(Math.abs(n), 4);
-function calc(a, op, b) { const v = op === '+' ? a + b : op === '−' ? a - b : op === '×' ? a * b : a / b; return Math.round(v * 1e6) / 1e6; }
+function targetIn(t, g) {
+  for (let k = g.l; k < g.r; k++) if (t[k] === '×' || t[k] === '÷') return k;
+  for (let k = g.l; k < g.r; k++) if (t[k] === '+' || t[k] === '−') return k;
+  return -1;
+}
+const nextOp = t => targetIn(t, groupsOf(t)[0]);
+const okOps = t => groupsOf(t).map(g => targetIn(t, g));
+function showN(x) { // 能写成有限小数就写小数，否则写分数
+  const neg = x.n < 0n, n = neg ? -x.n : x.n, sg = neg ? MINUS : '';
+  if (isInt(x)) return sg + n;
+  if (terminating(x)) {
+    let dd = 1; while ((10n ** BigInt(dd)) % x.d !== 0n) dd++;
+    const str = String((10n ** BigInt(dd)) / x.d * n).padStart(dd + 1, '0');
+    return sg + (str.slice(0, -dd) + '.' + str.slice(-dd)).replace(/0+$/, '');
+  }
+  return sg + n + '/' + x.d;
+}
+const approx = x => { const v = Math.abs(Number(x.n) / Number(x.d)); return v < 0.001 ? String(+v.toPrecision(3)) : fmt(v, 4); };
+function calc(a, op, b) { return op === '+' ? FR(a.n * b.d + b.n * a.d, a.d * b.d) : op === '−' ? FR(a.n * b.d - b.n * a.d, a.d * b.d) : op === '×' ? FR(a.n * b.n, a.d * b.d) : FR(a.n * b.d, a.d * b.n); }
 const PRESETS = ['48 − 16 ÷ 4 × 2', '(48 − 16) ÷ 4 × 2', '120 − (30 + 15 × 2)', '36 + 64 ÷ 8 − 5 × 3', '25 × (8 + 4)'];
 
 MODS.push({
@@ -122,11 +143,11 @@ MODS.push({
       [A, B, C].forEach(r => r.addEventListener('input', draw)); draw();
       let toks = null, src = '', hist = [];
       const isMD = o => o === '×' || o === '÷';
-      const scopeOf = t => { const c = t.indexOf(')'); return c >= 0 ? { l: t.lastIndexOf('(', c) + 1, r: c, par: true } : { l: 0, r: t.length, par: false }; };
+      const scopeAt = (t, k) => groupsOf(t).find(g => k >= g.l && k < g.r) || null;
       const lit = ids => $$('#m1Rule span').forEach((s, j) => s.classList.toggle('on', ids.includes(j)));
       const msg = (s, c = '') => { const m = $('#m1Msg'); m.className = 'tuo-msg ' + c; m.innerHTML = s; };
       const reason = (t, i) => {
-        const { l, r, par } = scopeOf(t), op = t[i], ops = t.slice(l, r).filter(x => typeof x === 'string');
+        const { l, r, par } = scopeAt(t, i), op = t[i], ops = t.slice(l, r).filter(x => typeof x === 'string');
         const parts = [], ids = [];
         if (par) { parts.push('有括号，先算括号里面的'); ids.push(0); }
         if (isMD(op)) { if (ops.some(o => !isMD(o))) parts.push('先算乘除，后算加减'); ids.push(1); } else ids.push(2);
@@ -134,19 +155,20 @@ MODS.push({
         if (!parts.length) parts.push(t.length === 3 ? '只剩最后一步' : isMD(op) ? '只有乘除，直接算' : '只剩加减，直接算');
         return { text: parts.join('；'), ids };
       };
-      const wrong = (t, i, k) => {
-        const { l, r } = scopeOf(t);
-        if (k < l || k >= r) {
+      const wrong = (t, k) => {
+        const g = scopeAt(t, k);
+        if (!g) {
           let d = 0; for (let j = 0; j < k; j++) d += t[j] === '(' ? 1 : t[j] === ')' ? -1 : 0;
-          return d > 0 ? { text: '它也在括号里，但要先算<b>左边的、最里面的</b>那个括号。', ids: [0] } : { text: '有括号！要先算<b>括号里面的</b>，括号外面的先等一等。', ids: [0] };
+          return d > 0 ? { text: '它也在括号里，但里面还套着括号：要先算<b>最里面</b>的那个括号。', ids: [0] } : { text: '有括号！要先算<b>括号里面的</b>，括号外面的先等一等。', ids: [0] };
         }
+        const i = targetIn(t, g);
         if (isMD(t[i]) && !isMD(t[k])) return { text: `${t[k]} 是加减，可是这里还有 × 或 ÷：要<b>先算乘除，后算加减</b>。`, ids: [1, 2] };
         return { text: '它们是同一级，要<b>从左往右</b>，先算左边的那个。', ids: [3] };
       };
       const tokHtml = (t, mark, cur) => {
         let s = '';
         t.forEach((x, k) => {
-          let h = typeof x === 'number' ? showN(x) : x;
+          let h = isN(x) ? showN(x) : x;
           if (cur && '+−×÷'.includes(x)) h = `<button class="opb" data-k="${k}" aria-label="先算这个 ${x}">${x}</button>`;
           s += k && x !== ')' && t[k - 1] !== '(' ? ' ' : '';
           if (mark && k === mark.i - 1) s += '<span class="tuo-u"><span>';
@@ -160,15 +182,15 @@ MODS.push({
         const box = $('#m1Expr');
         if (!toks) { box.textContent = '—'; return; }
         const done = toks.length === 1;
-        box.innerHTML = hist.map((st, j) => line(st.t, j, st, `<b>第 ${j + 1} 步</b>　${st.why}：${showN(st.a)} ${st.op} ${showN(st.b)} = <b>${showN(st.v)}</b>${Number.isInteger(st.v) ? '' : '（不是整数，保留小数）'}`, false)).join('') +
+        box.innerHTML = hist.map((st, j) => line(st.t, j, st, `<b>第 ${j + 1} 步</b>　${st.why}：${showN(st.a)} ${st.op} ${showN(st.b)} = <b>${showN(st.v)}</b>${isInt(st.v) ? '' : terminating(st.v) ? '（不是整数，写成小数）' : `（除不尽，先写成分数，约等于 ${approx(st.v)}）`}`, false)).join('') +
           line(toks, hist.length, null, done ? `<b class="tuo-fin">✓ 算完了，结果是 ${showN(toks[0])}</b>` : '👆 点一个符号：下一步先算哪个？', !done);
         if (fresh) box.lastElementChild.classList.add('new');
         $('#m1Next').disabled = done;
         $$('#m1Expr .opb').forEach(b => b.addEventListener('click', () => pick(+b.dataset.k, b)));
       };
-      const step = () => {
-        const i = nextOp(toks), a = toks[i - 1], op = toks[i], b = toks[i + 1];
-        if (op === '÷' && b === 0) { msg('⚠ 0 不能作除数，这道算式算不下去。', 'bad'); return null; }
+      const step = (at) => {
+        const i = at === undefined ? nextOp(toks) : at, a = toks[i - 1], op = toks[i], b = toks[i + 1];
+        if (op === '÷' && isZero(b)) { msg('⚠ 0 不能作除数，这道算式算不下去。', 'bad'); return null; }
         const v = calc(a, op, b), r = reason(toks, i);
         hist.push({ t: toks.slice(), i, v, a, op, b, why: r.text });
         lit(r.ids); toks.splice(i - 1, 3, v); normalize(toks); show(true);
@@ -176,9 +198,8 @@ MODS.push({
       };
       const finish = () => toks.length === 1 ? `　🎉 全部算完，结果是 <b>${showN(toks[0])}</b>。${NAME}这脱式写得，老师看了都想盖个“优”章 💮` : '';
       const pick = (k, btn) => {
-        const i = nextOp(toks);
-        if (k === i) { const st = step(); if (st) msg(`✓ ${NAME}选对了！${st.why}。${finish()}`, 'ok'); return; }
-        const w = wrong(toks, i, k); lit(w.ids);
+        if (okOps(toks).includes(k)) { const st = step(k); if (st) msg(`✓ ${NAME}选对了！${st.why}。${finish()}`, 'ok'); return; }
+        const w = wrong(toks, k); lit(w.ids);
         msg(`✗ 先别算这个 ${toks[k]}。${w.text}`, 'bad');
         btn.classList.remove('no'); void btn.offsetWidth; btn.classList.add('no');
       };
