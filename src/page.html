@@ -74,7 +74,7 @@ details:not([open])>.card-h{margin-bottom:-7px}
 .mod{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;text-align:left;padding:10px 12px;border-radius:13px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);cursor:pointer;transition:.15s}
 .mod:hover{border-color:rgb(var(--k24))}
 .mod.on{border-color:rgba(var(--k8),.75);background:rgba(var(--k8),.09);box-shadow:0 0 0 3px rgba(var(--k8),.08)}
-.mod .mi{grid-row:1/4;font-size:26px;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgb(var(--k46))}
+.mod .mi{grid-row:1/5;font-size:26px;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgb(var(--k46))}
 .mod .mn{font-weight:700;font-size:14.5px;line-height:1.35}
 .mod .mn em{font-style:normal;color:var(--cyan);margin-right:4px}
 .mod .mg{font-size:12px;color:var(--muted);line-height:1.4}
@@ -447,7 +447,6 @@ footer a{display:inline-flex;align-items:center;color:var(--muted)}
   .mods{grid-template-columns:1fr 1fr;gap:8px;padding:10px}
   .mod{grid-template-columns:1fr;padding:8px 10px;gap:2px}
   .mod .mi{grid-row:auto;width:auto;height:auto;background:none;font-size:20px;justify-content:start}
-  .mod .mg{display:none}
   .modhead h2{font-size:16px}
   .lab{gap:12px}
   .qtop .row{width:100%}
@@ -476,13 +475,62 @@ footer a{display:inline-flex;align-items:center;color:var(--muted)}
 .today .t-opts{display:flex;flex-wrap:wrap;gap:8px}
 .today .t-opts .btn{min-height:42px}
 .today .t-star{margin-top:10px;font-size:13px;color:var(--muted)}
-.mod .rec{grid-column:1/-1;justify-self:start;font-size:11.5px;font-weight:700;color:var(--mc);background:var(--mb);border-radius:999px;padding:1px 8px}
+.mod .rec{grid-column:2;justify-self:start;font-size:11.5px;font-weight:700;color:var(--mc);background:var(--mb);border-radius:999px;padding:1px 8px}
 .gentle{margin:4px 0 8px;font-size:13.5px;color:var(--muted)}
 .qprog .bar,.qprog .stats{display:none}
 .qrest{margin-top:12px;padding:16px 18px;text-align:center;background:rgba(var(--k8),.08);border:1px solid var(--line2)}
 .qrest b{font-size:17px}
 .qrest p{margin:6px 0 10px;color:var(--muted);font-size:14px}
 .qrest .row{justify-content:center;display:flex;gap:8px;flex-wrap:wrap}
+/* ===== 知识地图：难度星级 + 点亮状态 ===== */
+.map{padding:0}
+.mod{align-items:start;align-content:start}
+.mod .mg,.mod .mn{grid-column:2}
+.mod .mst{grid-column:2;font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}
+.mod .star{letter-spacing:1px;color:var(--muted);font-size:15px}
+.mod .star.lit{color:#e8a400;text-shadow:0 0 6px rgba(232,164,0,.45)}
+.mod.lit{box-shadow:0 0 0 2px #e8a40066}
+.mod.exam{background:linear-gradient(135deg,#fff4d6,#ffe9b0);border-color:#e8a400;--mc:#9a6a00}
+html[data-theme="dark"] .mod.exam{background:linear-gradient(135deg,#4a3a10,#3a2c0a);color:#ffe9b0}
+.mod.exam .mn{color:var(--mc)}
+html[data-theme="dark"] .mod.exam .mn,html[data-theme="dark"] .mod.exam .mg,html[data-theme="dark"] .mod.exam .mst{color:#ffe9b0}
+.mhcheck{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
+.mhcheck .ck.ok{color:var(--green);font-weight:700}
+.mhcheck .star{letter-spacing:1px;color:var(--muted)}
+.mhcheck .star.lit{color:#e8a400}
+/* ===== 动画短片 ===== */
+.videocard{padding:0;overflow:hidden;border-left:6px solid var(--mc,var(--cyan))}
+.videocard>summary{padding:14px 18px}
+.videocard .vbody{padding:0 14px 14px}
+.vstage{border-radius:14px;background:rgb(var(--k51));border:1px solid var(--line);overflow:hidden}
+.vsvg{display:block;width:100%;height:auto}
+.vsub{margin:10px 2px;padding:10px 12px;border-radius:12px;background:rgba(var(--k8),.1);font-size:15.5px;line-height:1.7;min-height:3.4em}
+.vctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vvoice{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:4px;cursor:pointer}
+.vdots{display:flex;gap:6px;margin-left:auto}
+.vdots i{width:14px;height:14px;border-radius:50%;background:var(--line2);cursor:pointer}
+.vdots i.done{background:var(--cyan);opacity:.55}.vdots i.cur{background:var(--cyan);box-shadow:0 0 0 3px rgba(var(--k8),.25)}
+.vnote{margin:8px 2px 0;font-size:12.5px;color:var(--muted)}
+/* ===== 期末考试 ===== */
+.exambox a{color:var(--cyan);font-weight:700}
+.exambox{padding:18px 20px}
+.exambox h2{margin:0 0 4px;font-size:20px}
+.exambox .ex-sub{color:var(--muted);font-size:14px;margin:0 0 12px}
+.exambox .ex-bar{height:8px;border-radius:4px;background:rgb(var(--k38));overflow:hidden;margin:6px 0 14px}
+.exambox .ex-bar i{display:block;height:100%;background:var(--cyan);width:0;transition:width .3s}
+.exambox .ex-opts{display:grid;gap:8px;margin:12px 0}
+.exambox .opt.sel{border-color:var(--cyan);background:rgba(var(--k8),.15);box-shadow:inset 0 0 0 1px var(--cyan)}
+.exambox .ex-nav{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:12px}
+.exambox .ex-dots{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.exambox .ex-dots i{width:26px;height:26px;border-radius:50%;background:var(--line2);cursor:pointer;display:grid;place-items:center;font-size:12px;font-style:normal;font-weight:700;color:var(--text)}
+.exambox .ex-dots i.done{background:var(--cyan);color:#fff}
+.exambox .ex-dots i.cur{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--cyan)}
+.exambox .ex-res{display:grid;gap:8px;margin:10px 0}
+.exambox .ex-mod{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:10px;background:rgba(var(--k8),.08)}
+.exambox .ex-mod.weak{background:rgba(255,120,80,.14)}
+.exambox .ex-wrong{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2)}
+.exambox .ex-wrong .stem{font-size:14.5px;line-height:1.8}
+.exambox .ex-big{font-size:34px;font-weight:800;color:var(--cyan)}
 /* ====== 手机端精简：少一点装饰、一次只看一件事 ====== */
 .qpager{position:sticky;bottom:0;display:flex;align-items:center;gap:8px;padding:8px 10px;margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 -4px 14px rgba(0,0,0,.08);z-index:6}
 .qpager[hidden]{display:none}
@@ -533,6 +581,11 @@ body.qone #qList .q:not(.qcur){display:none}
   .gcard .gtag{justify-self:start;font-size:11.5px;padding:1px 8px}
   .gcard .gdesc{font-size:12.5px;line-height:1.5}
   .gcard .gfoot{grid-column:1/-1;display:flex;justify-content:space-between;font-size:12px;margin-top:2px}
+  .mod .mn,.mod .mg,.mod .mst,.mod .rec{grid-column:1}
+  .mod .mg{font-size:11.5px;display:block}
+  .mod .mst>span:last-child{flex-basis:100%}
+  .exambox .ex-dots{max-width:318px}
+  .mod .mst{font-size:12px}
   .today{padding:12px}
   .today .t-h{font-size:16px}
   .today .t-s{font-size:13px;margin:2px 0 8px}
@@ -578,16 +631,10 @@ body.qone #qList .q:not(.qcur){display:none}
 <main>
 <!-- ================= Tab 1 : 学习实验室 ================= -->
 <section class="view" id="v-lab">
+  <div class="card map" id="map"><div class="mods" id="mods"></div></div>
   <div class="card today" id="today"></div>
-  <details class="card map" id="map">
-    <summary class="map-h">
-      <span class="lesson-ico">🗺️</span>
-      <span class="lesson-tt"><b>想换个内容？看看全部地图</b><small>不用一口气学完，想学哪个点哪个，每个模块都是：看图 → 玩一玩 → 做几题</small></span>
-      <span class="pill strong" id="mapProg"></span>
-    </summary>
-    <div class="mods" id="mods"></div>
-  </details>
   <div class="card modhead" id="modHead"></div>
+  <div id="videoBox"></div>
   <details class="card lesson" id="lesson">
     <summary class="lesson-h">
       <span class="lesson-ico">📖</span>
@@ -617,7 +664,7 @@ body.qone #qList .q:not(.qcur){display:none}
   <div class="card qtop">
     <div class="qfilter" id="qFilter" role="group" aria-label="选择模块"></div>
     <div class="qprog">
-      <div class="big">⭐ 已点亮 <em id="qOk">0</em> 颗<small id="qScope"></small><span id="qAll" hidden></span></div>
+      <div class="big">✅ 本模块已做对 <em id="qOk">0</em> 题<small id="qScope"></small><span id="qAll" hidden></span></div>
       <p class="gentle">一组只有 5 题，做不完也没关系，随时可以休息 🍵</p>
       <div class="bar"><i id="qBar"></i></div>
       <div class="stats">
@@ -644,6 +691,11 @@ body.qone #qList .q:not(.qcur){display:none}
     <div class="qdots" id="qDots" aria-hidden="true"></div>
     <button class="btn primary" id="qNextQ">下一题 ›</button>
   </div>
+</section>
+
+<!-- ================= 期末考试（从知识地图进入） ================= -->
+<section class="view" id="v-exam" hidden>
+  <div class="card exambox" id="examBox"></div>
 </section>
 
 <!-- ================= Tab 3 : 数学游戏 ================= -->
