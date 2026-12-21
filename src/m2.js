@@ -20,12 +20,12 @@ MODS.push({
   units: ['四下 4 小数的意义和性质', '四下 6 小数的加法和减法', '五上 1 小数乘法', '五上 3 小数除法'],
   why: '<b>和初一的关系：</b>初一的有理数里大量出现小数，物理、化学也天天用小数计算。小数点放错一位，结果就差 10 倍。',
   fx: 'blocks', praise: ['小数点稳稳落位！', '数位对齐，完全正确', '百格图满格，答对了', '小数高手，满分！', '移位准确，思路清晰'],
-  rules: `<div class="law"><div class="t">小数的意义</div><div class="f">0.1 = 1/10，0.01 = 1/100，0.001 = 1/1000；相邻计数单位进率是 <em>10</em></div></div>
-    <div class="law"><div class="t">小数的性质</div><div class="f">小数<em>末尾</em>添上 0 或去掉 0，大小不变</div></div>
-    <div class="law"><div class="t">小数点移动</div><div class="f">向右移 1、2、3 位 → 乘 10、100、1000<br>向左移 1、2、3 位 → 除以 10、100、1000</div></div>
-    <div class="law"><div class="t">加减法</div><div class="f">小数点<em>对齐</em>（相同数位对齐）</div></div>
-    <div class="law"><div class="t">乘法</div><div class="f">先按整数乘；因数里一共几位小数，积就数出几位</div></div>
-    <div class="law"><div class="t">除法</div><div class="f">除数先变成整数，被除数小数点跟着移同样位数；商的小数点和被除数对齐</div></div>
+  rules: `<div class="law"><div class="t">小数的意义</div><div class="f">0.1 = 1/10，0.01 = 1/100，0.001 = 1/1000；相邻计数单位进率是 <em>10</em></div><div class="eg">0.37 = ${fr(37, 100)}，就是 37 个 0.01</div></div>
+    <div class="law"><div class="t">小数的性质</div><div class="f">小数<em>末尾</em>添上 0 或去掉 0，大小不变</div><div class="eg">0.50 = 0.5；3 = 3.00</div></div>
+    <div class="law"><div class="t">小数点移动</div><div class="f">向右移 1、2、3 位 → 乘 10、100、1000<br>向左移 1、2、3 位 → 除以 10、100、1000</div><div class="eg">0.25 × 100 = 25；36.5 ÷ 10 = 3.65</div></div>
+    <div class="law"><div class="t">加减法</div><div class="f">小数点<em>对齐</em>（相同数位对齐）</div><div class="eg">12.5 + 3.75 = 16.25（把 12.5 看成 12.50，小数点对齐再算）</div></div>
+    <div class="law"><div class="t">乘法</div><div class="f">先按整数乘；因数里一共几位小数，积就数出几位</div><div class="eg">1.2 × 0.3：先算 12 × 3 = 36，因数里一共 2 位小数 → 0.36</div></div>
+    <div class="law"><div class="t">除法</div><div class="f">除数先变成整数，被除数小数点跟着移同样位数；商的小数点和被除数对齐</div><div class="eg">2.4 ÷ 0.6 = 24 ÷ 6 = 4（除数、被除数的小数点都向右移 1 位）</div></div>
     <div class="warn">一个数（0 除外）× 小于 1 的数 → 变小；÷ 小于 1 的数 → 变大</div>`,
   lesson: [
     { t: '小数的意义', sub: '十分之几、百分之几', btn: ['grid', '在百格图上摆一摆'],

@@ -11,11 +11,11 @@ MODS.push({
   units: ['五下 2 因数与倍数', '五下 4 分数的意义和性质（最大公因数、最小公倍数）'],
   why: '<b>和初一的关系：</b>约分、通分全靠最大公因数和最小公倍数；初一学有理数运算、解方程去分母，都离不开它们。',
   fx: 'blocks', praise: ['方块拼成长方形，正好！', '因数倍数，一清二楚', '公倍数找得又快又准', '质数合数分得清，满分！', '短除法高手'],
-  rules: `<div class="law"><div class="t">因数与倍数</div><div class="f">a × b = c（都是非 0 自然数）→ a、b 是 c 的<em>因数</em>，c 是 a、b 的<em>倍数</em></div></div>
-    <div class="law"><div class="t">倍数特征</div><div class="f">2：个位 0、2、4、6、8<br>5：个位 0 或 5<br>3：各位数字之和是 3 的倍数</div></div>
-    <div class="law"><div class="t">质数 / 合数</div><div class="f">质数只有 1 和本身两个因数；合数的因数多于两个；<em>1 既不是质数也不是合数</em></div></div>
-    <div class="law"><div class="t">最大公因数（约分用）</div><div class="f">两数成倍数关系 → 较小数；互质 → 1</div></div>
-    <div class="law"><div class="t">最小公倍数（通分用）</div><div class="f">两数成倍数关系 → 较大数；互质 → 两数乘积</div></div>
+  rules: `<div class="law"><div class="t">因数与倍数</div><div class="f">a × b = c（都是非 0 自然数）→ a、b 是 c 的<em>因数</em>，c 是 a、b 的<em>倍数</em></div><div class="eg">3 × 4 = 12 → 3 和 4 是 12 的因数，12 是 3 和 4 的倍数</div></div>
+    <div class="law"><div class="t">倍数特征</div><div class="f">2：个位 0、2、4、6、8<br>5：个位 0 或 5<br>3：各位数字之和是 3 的倍数</div><div class="eg">126：个位是 6 → 是 2 的倍数；1 + 2 + 6 = 9 → 是 3 的倍数；个位不是 0 或 5 → 不是 5 的倍数</div></div>
+    <div class="law"><div class="t">质数 / 合数</div><div class="f">质数只有 1 和本身两个因数；合数的因数多于两个；<em>1 既不是质数也不是合数</em></div><div class="eg">7 的因数只有 1、7 → 质数；9 的因数有 1、3、9 → 合数</div></div>
+    <div class="law"><div class="t">最大公因数（约分用）</div><div class="f">两数成倍数关系 → 较小数；互质 → 1</div><div class="eg">4 和 12 → 4；8 和 9 → 1；12 和 18 → 6</div></div>
+    <div class="law"><div class="t">最小公倍数（通分用）</div><div class="f">两数成倍数关系 → 较大数；互质 → 两数乘积</div><div class="eg">4 和 12 → 12；3 和 4 → 12；6 和 8 → 24</div></div>
     <div class="warn">20 以内的质数：2、3、5、7、11、13、17、19（2 是唯一的偶质数）</div>`,
   lesson: [
     { t: '因数和倍数', sub: '12 = 3 × 4', btn: ['factor', '在百数表里找因数'],

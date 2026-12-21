@@ -14,11 +14,11 @@ MODS.push({
   units: ['五下 1 观察物体（三）', '五下 3 长方体和正方体', '六下 3 圆柱与圆锥'],
   why: '<b>和初一的关系：</b>初一上册“几何图形初步”会学立体图形的展开图和三视图；表面积、体积的计算在物理（密度、浮力）里也经常用到。',
   fx: 'blocks', praise: ['小方块摆满，完全正确！', '展开图一看就懂', '体积单位换得准', '空间想象力满分！', '等底等高，三分之一'],
-  rules: `<div class="law"><div class="t">长方体（长 a、宽 b、高 h）</div><div class="f">棱长总和 = 4(a + b + h)<br>表面积 S = 2(ab + ah + bh)<br>体积 V = abh = 底面积 × 高</div></div>
-    <div class="law"><div class="t">正方体（棱长 a）</div><div class="f">棱长总和 12a；S = 6a²；V = a³</div></div>
-    <div class="law"><div class="t">圆柱</div><div class="f">侧面积 = 底面周长 × 高 = 2πrh<br>表面积 = 侧面积 + 2πr²；<em>V = πr²h</em></div></div>
-    <div class="law"><div class="t">圆锥</div><div class="f">V = ${fr(1, 3)} × 底面积 × 高（与等底等高的圆柱比是 1 : 3）</div></div>
-    <div class="law"><div class="t">单位</div><div class="f">1 m³ = 1000 dm³，1 dm³ = 1000 cm³<br>1 L = 1 dm³，1 mL = 1 cm³，1 L = 1000 mL</div></div>
+  rules: `<div class="law"><div class="t">长方体（长 a、宽 b、高 h）</div><div class="f">棱长总和 = 4(a + b + h)<br>表面积 S = 2(ab + ah + bh)<br>体积 V = abh = 底面积 × 高</div><div class="eg">长 5 cm、宽 4 cm、高 3 cm：棱长总和 = 4 × (5 + 4 + 3) = 48（cm）；S = 2 × (20 + 15 + 12) = 94（cm²）；V = 5 × 4 × 3 = 60（cm³）</div></div>
+    <div class="law"><div class="t">正方体（棱长 a）</div><div class="f">棱长总和 12a；S = 6a²；V = a³</div><div class="eg">棱长 3 cm：棱长总和 = 36 cm；S = 6 × 3² = 54（cm²）；V = 3³ = 27（cm³）</div></div>
+    <div class="law"><div class="t">圆柱</div><div class="f">侧面积 = 底面周长 × 高 = 2πrh<br>表面积 = 侧面积 + 2πr²；<em>V = πr²h</em></div><div class="eg">r = 1 dm、h = 5 dm：侧面积 = 2 × 3.14 × 1 × 5 = 31.4（dm²）；V = 3.14 × 1² × 5 = 15.7（dm³）</div></div>
+    <div class="law"><div class="t">圆锥</div><div class="f">V = ${fr(1, 3)} × 底面积 × 高（与等底等高的圆柱比是 1 : 3）</div><div class="eg">底面积 12 cm²、高 5 cm：V = ${fr(1, 3)} × 12 × 5 = 20（cm³）</div></div>
+    <div class="law"><div class="t">单位</div><div class="f">1 m³ = 1000 dm³，1 dm³ = 1000 cm³<br>1 L = 1 dm³，1 mL = 1 cm³，1 L = 1000 mL</div><div class="eg">2.5 L = 2500 mL；3 dm³ = 3000 cm³</div></div>
     <div class="warn">长度进率 10，面积进率 100，体积进率 1000。</div>`,
   lesson: [
     { t: '长方体和正方体', sub: '6 个面、12 条棱、8 个顶点', btn: ['box', '用小方块搭一搭'],
