@@ -258,6 +258,10 @@ input[type=range]{display:block;width:100%;accent-color:rgb(var(--k8));margin:0;
 /* ===== 模块配色：每个模块一种颜色（色相由 --mh 给出） ===== */
 #v-lab,.mod{--mh:210;--mc:hsl(var(--mh) 62% 36%);--mt:hsl(var(--mh) 78% 95%);--mb:hsl(var(--mh) 52% 76%)}
 html[data-theme="dark"] #v-lab,html[data-theme="dark"] .mod{--mc:hsl(var(--mh) 72% 72%);--mt:hsl(var(--mh) 34% 17%);--mb:hsl(var(--mh) 36% 36%)}
+/* 同一模块里的每张卡片各用一种色相（由 JS 写入 --ch），避免整页一大块同色 */
+#v-lab .pc{--mc:hsl(var(--ch) 62% 36%);--mt:hsl(var(--ch) 78% 95%);--mb:hsl(var(--ch) 52% 76%)}
+html[data-theme="dark"] #v-lab .pc{--mc:hsl(var(--ch) 72% 72%);--mt:hsl(var(--ch) 34% 17%);--mb:hsl(var(--ch) 36% 36%)}
+#v-lab .videocard.pc{background:var(--mt)}
 #v-lab .modhead,#v-lab .lesson,#v-lab .labcard,#v-lab #principle,#v-lab .gotoq{background:var(--mt);border:1px solid var(--mb);border-left:7px solid var(--mc)}
 #v-lab .modhead h2,#v-lab .labcard h3,#v-lab .lesson-tt b,#v-lab #principle h3{color:var(--mc)}
 #v-lab .modhead .units i{background:var(--mb);color:var(--mc);font-weight:700}
@@ -507,10 +511,37 @@ html[data-theme="dark"] .mod.exam .mn,html[data-theme="dark"] .mod.exam .mg,html
 .vsub{margin:10px 2px;padding:10px 12px;border-radius:12px;background:rgba(var(--k8),.1);font-size:15.5px;line-height:1.7;min-height:3.4em}
 .vctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .vvoice{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:4px;cursor:pointer}
-.vdots{display:flex;gap:6px;margin-left:auto}
-.vdots i{width:14px;height:14px;border-radius:50%;background:var(--line2);cursor:pointer}
-.vdots i.done{background:var(--cyan);opacity:.55}.vdots i.cur{background:var(--cyan);box-shadow:0 0 0 3px rgba(var(--k8),.25)}
+.vdots{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:auto}.vtip{font-size:13px;color:var(--muted);margin-right:2px}
+.vdots .vn{width:36px;height:36px;min-width:36px;min-height:36px;border-radius:50%;border:2px solid var(--line2);background:var(--panel);color:var(--muted);font:800 15px/1 inherit;cursor:pointer;padding:0}.vdots .vn:hover{border-color:var(--cyan);color:var(--text)}
+.vdots .vn.seen{background:rgba(var(--k8),.18);border-color:var(--cyan);color:var(--text)}.vseek{margin:10px 0 2px}.vdots .vn.cur{background:var(--cyan);border-color:var(--cyan);color:#fff;box-shadow:0 0 0 3px rgba(var(--k8),.25)}
 .vnote{margin:8px 2px 0;font-size:12.5px;color:var(--muted)}
+/* ===== 原理动画 2.0（带章节、猜一猜、可拖动手柄） ===== */
+.anim2 .aplayer{display:flex;flex-direction:column;gap:10px}
+.anim2 .avars,.anim2 .achap,.anim2 .aspeed,.anim2 .achoices{margin:0}
+.anim2 .astep{border-radius:999px;font-size:13px;padding:4px 12px;min-height:36px}
+.anim2 .astep.on{background:var(--mc,var(--cyan));border-color:var(--mc,var(--cyan));color:#fff}
+.anim2 .astep.done{padding:4px 12px;text-align:left}      /* 盖掉全局 .done 的大内边距 */
+.anim2 .astep.done:not(.on){border-color:var(--cyan)}
+.anim2 .astage{border-radius:14px;overflow:hidden;background:var(--panel)}
+.anim2 .astage svg{display:block;width:100%;height:auto}
+.anim2 .astage.achap-in svg{animation:a2in .5s ease-out}
+@keyframes a2in{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:none}}
+.anim2 .acap{padding:10px 12px;border-radius:12px;background:rgba(var(--k8),.1);font-size:15.5px;line-height:1.7;min-height:3.4em}
+.anim2 .apred{padding:12px;border-radius:14px;border:2px dashed var(--mc,var(--cyan));background:var(--panel)}
+.anim2 .apred strong{color:var(--mc,var(--cyan))}
+.anim2 .ahint{margin:6px 0 10px;font-size:15.5px;line-height:1.7}
+.anim2 .achoice{font-size:16px;font-weight:700;padding:10px 16px;min-height:44px}
+.anim2 .achoice.nope{opacity:.45;text-decoration:line-through}
+.anim2 .afeedback:not(:empty){padding:8px 12px;border-radius:12px;background:#fff3b8;color:#5a4300;font-weight:700}
+.anim2 .actl{display:flex;flex-direction:column;gap:8px}
+.anim2 .actl .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.anim2 .aseek{margin:2px 0}
+.anim2 .ahandle{cursor:grab}
+.anim2 .ahandle:focus-visible{outline:none}
+.anim2 .ahandle:focus-visible circle{stroke:#1c7ed6;stroke-width:4}
+.anim2 .ahandle.anudge{animation:a2nudge .6s ease-in-out 1}
+@keyframes a2nudge{0%,100%{transform:translateX(0)}30%{transform:translateX(-6px)}70%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.anim2 .astage.achap-in svg,.anim2 .ahandle.anudge{animation:none}}
 /* ===== 期末考试 ===== */
 .exambox a{color:var(--cyan);font-weight:700}
 .exambox{padding:18px 20px}

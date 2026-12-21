@@ -260,6 +260,10 @@ input[type=range]{display:block;width:100%;accent-color:rgb(var(--k8));margin:0;
 /* ===== 模块配色：每个模块一种颜色（色相由 --mh 给出） ===== */
 #v-lab,.mod{--mh:210;--mc:hsl(var(--mh) 62% 36%);--mt:hsl(var(--mh) 78% 95%);--mb:hsl(var(--mh) 52% 76%)}
 html[data-theme="dark"] #v-lab,html[data-theme="dark"] .mod{--mc:hsl(var(--mh) 72% 72%);--mt:hsl(var(--mh) 34% 17%);--mb:hsl(var(--mh) 36% 36%)}
+/* 同一模块里的每张卡片各用一种色相（由 JS 写入 --ch），避免整页一大块同色 */
+#v-lab .pc{--mc:hsl(var(--ch) 62% 36%);--mt:hsl(var(--ch) 78% 95%);--mb:hsl(var(--ch) 52% 76%)}
+html[data-theme="dark"] #v-lab .pc{--mc:hsl(var(--ch) 72% 72%);--mt:hsl(var(--ch) 34% 17%);--mb:hsl(var(--ch) 36% 36%)}
+#v-lab .videocard.pc{background:var(--mt)}
 #v-lab .modhead,#v-lab .lesson,#v-lab .labcard,#v-lab #principle,#v-lab .gotoq{background:var(--mt);border:1px solid var(--mb);border-left:7px solid var(--mc)}
 #v-lab .modhead h2,#v-lab .labcard h3,#v-lab .lesson-tt b,#v-lab #principle h3{color:var(--mc)}
 #v-lab .modhead .units i{background:var(--mb);color:var(--mc);font-weight:700}
@@ -509,10 +513,37 @@ html[data-theme="dark"] .mod.exam .mn,html[data-theme="dark"] .mod.exam .mg,html
 .vsub{margin:10px 2px;padding:10px 12px;border-radius:12px;background:rgba(var(--k8),.1);font-size:15.5px;line-height:1.7;min-height:3.4em}
 .vctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .vvoice{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:4px;cursor:pointer}
-.vdots{display:flex;gap:6px;margin-left:auto}
-.vdots i{width:14px;height:14px;border-radius:50%;background:var(--line2);cursor:pointer}
-.vdots i.done{background:var(--cyan);opacity:.55}.vdots i.cur{background:var(--cyan);box-shadow:0 0 0 3px rgba(var(--k8),.25)}
+.vdots{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:auto}.vtip{font-size:13px;color:var(--muted);margin-right:2px}
+.vdots .vn{width:36px;height:36px;min-width:36px;min-height:36px;border-radius:50%;border:2px solid var(--line2);background:var(--panel);color:var(--muted);font:800 15px/1 inherit;cursor:pointer;padding:0}.vdots .vn:hover{border-color:var(--cyan);color:var(--text)}
+.vdots .vn.seen{background:rgba(var(--k8),.18);border-color:var(--cyan);color:var(--text)}.vseek{margin:10px 0 2px}.vdots .vn.cur{background:var(--cyan);border-color:var(--cyan);color:#fff;box-shadow:0 0 0 3px rgba(var(--k8),.25)}
 .vnote{margin:8px 2px 0;font-size:12.5px;color:var(--muted)}
+/* ===== 原理动画 2.0（带章节、猜一猜、可拖动手柄） ===== */
+.anim2 .aplayer{display:flex;flex-direction:column;gap:10px}
+.anim2 .avars,.anim2 .achap,.anim2 .aspeed,.anim2 .achoices{margin:0}
+.anim2 .astep{border-radius:999px;font-size:13px;padding:4px 12px;min-height:36px}
+.anim2 .astep.on{background:var(--mc,var(--cyan));border-color:var(--mc,var(--cyan));color:#fff}
+.anim2 .astep.done{padding:4px 12px;text-align:left}      /* 盖掉全局 .done 的大内边距 */
+.anim2 .astep.done:not(.on){border-color:var(--cyan)}
+.anim2 .astage{border-radius:14px;overflow:hidden;background:var(--panel)}
+.anim2 .astage svg{display:block;width:100%;height:auto}
+.anim2 .astage.achap-in svg{animation:a2in .5s ease-out}
+@keyframes a2in{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:none}}
+.anim2 .acap{padding:10px 12px;border-radius:12px;background:rgba(var(--k8),.1);font-size:15.5px;line-height:1.7;min-height:3.4em}
+.anim2 .apred{padding:12px;border-radius:14px;border:2px dashed var(--mc,var(--cyan));background:var(--panel)}
+.anim2 .apred strong{color:var(--mc,var(--cyan))}
+.anim2 .ahint{margin:6px 0 10px;font-size:15.5px;line-height:1.7}
+.anim2 .achoice{font-size:16px;font-weight:700;padding:10px 16px;min-height:44px}
+.anim2 .achoice.nope{opacity:.45;text-decoration:line-through}
+.anim2 .afeedback:not(:empty){padding:8px 12px;border-radius:12px;background:#fff3b8;color:#5a4300;font-weight:700}
+.anim2 .actl{display:flex;flex-direction:column;gap:8px}
+.anim2 .actl .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.anim2 .aseek{margin:2px 0}
+.anim2 .ahandle{cursor:grab}
+.anim2 .ahandle:focus-visible{outline:none}
+.anim2 .ahandle:focus-visible circle{stroke:#1c7ed6;stroke-width:4}
+.anim2 .ahandle.anudge{animation:a2nudge .6s ease-in-out 1}
+@keyframes a2nudge{0%,100%{transform:translateX(0)}30%{transform:translateX(-6px)}70%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.anim2 .astage.achap-in svg,.anim2 .ahandle.anudge{animation:none}}
 /* ===== 期末考试 ===== */
 .exambox a{color:var(--cyan);font-weight:700}
 .exambox{padding:18px 20px}
@@ -2621,13 +2652,24 @@ function selectModule(id) {
   $('#rules').innerHTML = m.rules;
   $('aside.side').prepend($('#sideBox')); // 先放回右栏，避免重建实验时被一起清掉
   labActs = m.lab.build($('#labStack'), $('#labSide')) || {};
-  if (window.mkAnimCards) mkAnimCards(id).forEach(c => $('#labStack').append(c));
+  {   // 原理动画：已迁移到 2.0 的用新引擎，没迁移的先用旧版；m7 的三角形内角和还是旧版
+    const fresh = window.ANIM2 && ANIM2.cards ? ANIM2.cards(id) : [];
+    const legacy = !fresh.length || id === 'm7' ? (window.mkAnimCards ? mkAnimCards(id) : []) : [];
+    const cards = !fresh.length ? legacy : id === 'm7' ? [legacy[0], ...fresh].filter(Boolean) : fresh;
+    cards.forEach(c => $('#labStack').append(c));
+  }
   foldLab();
   placeSide();
   $('#principle').open = false; $('#lesson').open = false;   // 切到哪个模块都先收起，想看再点开
   $('#bGoQ').textContent = `去做「${SHORT[id]}」闯关题 →`;
   renderMap();   // 实验卡数量校正后再统一刷新，地图和清单保持一致
   if (window.renderVideo) renderVideo(id);
+  paintCards(id);
+}
+/* 给本模块页里的每张卡片分配不同的色相：相邻两张差 53°，一眼能分开 */
+function paintCards(id) {
+  const base = HUE[id] || 210, list = [$('#modHead'), ...$$('#videoBox .videocard'), $('#lesson'), ...$$('#labStack > .card, #labStack > details'), $('#sideBox'), $('#principle'), $('#v-lab .gotoq')].filter(Boolean);
+  list.forEach((el, i) => { el.classList.add('pc'); el.style.setProperty('--ch', (base + i * 53) % 360); });
 }
 /* 窄屏时把调节面板放到第一个实验卡片正下方，图和滑块挨在一起 */
 const NARROW = matchMedia('(max-width:1060px)');
@@ -3381,6 +3423,603 @@ GAMES.push({
 window.GAME_UI = { list, stop };
 })();
 
+/* ================= 原理动画 2.0 · 前端画面（角色、场景、说明文案） =================
+   后端（引擎+数学模型）在 96-anim-engine.js / 96-anim-models.js；这里只管“好不好看、好不好懂”。
+   约定：ANIM2.art[id] = { draw(state, ctx) -> SVG 内层, cap(state, ctx) -> HTML, hint(v) -> HTML, cheer(ok, tries) -> HTML }
+   画布 480 × 270。所有数字都来自 state，不在这里算数学。 */
+(() => {
+const A = (window.ANIM2 = window.ANIM2 || {}).art = (window.ANIM2.art || {});
+const V = () => window.VART || {};
+const INK = '#2b2f3a';
+const fx = (n, d = 2) => Number(n).toFixed(d);
+const tx = (x, y, s, size = 16, col = INK, w = 700, anchor = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anchor}" style="font-size:${size}px;font-weight:${w};fill:${col}">${s}</text>`;
+const rr = (x, y, w, h, fill, stroke = 'none', r = 8, o = 1) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" style="fill:${fill};stroke:${stroke};stroke-width:2;opacity:${o}"/>`;
+const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+const NAME = '婷菲';
+const bubble = (x, y, s, o = 1) => V().vBubble ? V().vBubble(x, y, s, o) : '';
+const chip = (x, y, s, o = {}) => { const { fill = '#fff', col = INK, size = 17 } = o, w = Math.max(40, String(s).replace(/<[^>]+>/g, '').length * size * .62 + 22); return `<g>${rr(x - w / 2, y - size, w, size * 1.75, fill, '#e2d6c4', 12)}${tx(x, y + size * .32, s, size, col, 800)}</g>`; };
+const eqBar = (y, parts, size = 17) => { let w = 0; const ws = parts.map(p => { const t = String(p.s).replace(/<[^>]+>/g, ''); return Math.max(26, t.length * size * .95 + 18); }); ws.forEach(x => w += x + 8); let x = 240 - w / 2, g = ''; parts.forEach((p, i) => { g += chip(x + ws[i] / 2, y, p.s, { fill: p.fill || '#fff', col: p.col || INK, size }); x += ws[i] + 8; }); return g; };
+const cheerOk = ['答对啦！', '漂亮！', '一猜就中！', '脑子转得真快！'], cheerNo = ['差一点点，再想想～', '嘿嘿，不是这个，再试一次！', '别急，想想刚才的画面～'];
+const cheerGen = (ok, tries, extra = '') => ok ? `🎉 ${cheerOk[(tries || 0) % cheerOk.length]}${NAME}真厉害！${extra}` : `🤔 ${cheerNo[(tries || 0) % cheerNo.length]}`;
+
+/* ============ A. 商不变：分饼干 ============ */
+const FPAL = ['#ff9eb5', '#8ecae6', '#ffd166', '#a7e08e', '#c8b7e6', '#ffb38a', '#7fd8be', '#f4a8d6'];
+const cookie = (x, y, r, o = 1) => `<g style="opacity:${o}"><circle cx="${x}" cy="${y}" r="${r}" fill="#e8a24a" stroke="#a86b1f" stroke-width="${Math.max(1, r / 4)}"/><circle cx="${x - r * .3}" cy="${y - r * .25}" r="${r * .17}" fill="#6b3a12"/><circle cx="${x + r * .35}" cy="${y + r * .1}" r="${r * .17}" fill="#6b3a12"/><circle cx="${x - r * .05}" cy="${y + r * .4}" r="${r * .17}" fill="#6b3a12"/></g>`;
+const kid = (x, y, r, col, mood = 'smile') => `<g><circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/><circle cx="${x - r * .35}" cy="${y - r * .15}" r="${r * .13}" fill="#234"/><circle cx="${x + r * .35}" cy="${y - r * .15}" r="${r * .13}" fill="#234"/>${mood === 'wow' ? `<ellipse cx="${x}" cy="${y + r * .38}" rx="${r * .14}" ry="${r * .2}" fill="#7a3b2e"/>` : `<path d="M${x - r * .3} ${y + r * .25} Q${x} ${y + r * .6} ${x + r * .3} ${y + r * .25}" stroke="#7a3b2e" stroke-width="${Math.max(1.4, r * .1)}" fill="none" stroke-linecap="round"/>`}<circle cx="${x - r * .62}" cy="${y + r * .25}" r="${r * .17}" fill="#ff7a8a" opacity=".45"/><circle cx="${x + r * .62}" cy="${y + r * .25}" r="${r * .17}" fill="#ff7a8a" opacity=".45"/></g>`;
+A['m1-quotient'] = {
+  draw(s, c) {
+    const { cookies = 12, friends = 4, each, shown = 0, stage, k = 2, multProgress = 0 } = s, v = V();
+    let g = `<rect width="480" height="270" fill="#fff6e4"/><rect y="212" width="480" height="58" fill="#f0d9b5"/><rect y="208" width="480" height="6" fill="#e3c291"/>`;
+    // 小伙伴方阵
+    const cols = friends <= 4 ? 4 : friends <= 8 ? 4 : friends <= 12 ? 6 : 10, rows = Math.ceil(friends / cols), cw = 320 / cols, chh = rows === 1 ? 118 : 84, rad = Math.min(21, cw * .36), x0 = 150, y0 = rows === 1 ? 78 : 56;
+    const pile = stage === 'multiply' || stage === 'meet';
+    const got = i => stage === 'meet' || stage === 'multiply' ? 0 : Math.max(0, Math.floor((shown + friends - 1 - i) / friends));
+    for (let i = 0; i < friends; i++) {
+      const cx = x0 + cw * (i % cols + .5), cy = y0 + chh * Math.floor(i / cols), pop = 1;
+      if (pop <= 0) continue;
+      const n = got(i), cr = Math.min(7.5, cw * .14), y2 = cy + rad + cr + 4;
+      g += `<g style="opacity:${pop}">${kid(cx, cy, rad * (.7 + .3 * pop), FPAL[i % FPAL.length], n >= each && each ? 'smile' : 'smile')}`;
+      for (let j = 0; j < Math.min(n, 8); j++) g += cookie(cx + (j - (Math.min(n, 8) - 1) / 2) * (cr * 2.15), y2, cr);
+      g += `</g>`;
+    }
+    // 婷菲：发饼干
+    const giving = stage === 'share' || stage === 'result';
+    g += v.vGirl ? v.vGirl(38, 178, { k: 1.25, mood: stage === 'multiply' ? 'shock' : 'happy', arm: giving ? .5 + .5 * Math.abs(Math.sin(shown * 1.7)) : 0 }) : '';
+    // 饼干堆（还没发完的）
+    const left = pile ? cookies : cookies - shown;
+    const pr = left > 30 ? 3.6 : left > 14 ? 4.4 : 5.6, per = 8;
+    for (let i = 0; i < Math.min(left, 64); i++) g += cookie(80 + (i % per) * (pr * 2 + 1) + pr + ((Math.floor(i / per) % 2) ? pr * .5 : 0), 232 - Math.floor(i / per) * (pr * 1.7), pr);
+    // 气泡
+    const say = { meet: `${cookies} 块饼干，分给 ${friends} 个小伙伴～`, share: '一人一块，轮着发！', multiply: `饼干 ×${k}，小伙伴也 ×${k}！`, result: `再发一遍：每人还是 ${each} 块！`, why: '份数和总数一起变，每份不变！' }[stage];
+    if (say) g += bubble(262, 28, say, 1);
+    if (stage === 'multiply') g += (v.vBurst ? v.vBurst(66, 82, multProgress, '#ff7a45', 14, 34) : '') + tx(66, 92, `×${k}`, 40 + 8 * Math.sin(multProgress * 3.14), '#e5484d', 900);
+    // 等式条
+    const eq = `${cookies} ÷ ${friends} = ${each == null ? '？' : each}`;
+    g += eqBar(256, [{ s: `🍪 ${cookies} 块` }, { s: '÷' }, { s: `👦 ${friends} 人` }, { s: '=' }, { s: `每人 ${each == null ? '？' : each} 块`, fill: '#fff3b8' }]);
+    return g;
+  },
+  cap(s, c) {
+    const { cookies = 12, friends = 4, each, k = 2 } = s;
+    return ({ meet: `${NAME}有 <b>${cookies}</b> 块饼干，要分给 <b>${friends}</b> 个小伙伴，每人分得一样多。`, share: `一人一块、轮着发，发完正好：每人 <b>${each}</b> 块。`, multiply: `现在，饼干变成原来的 <b>${k} 倍</b>，小伙伴也变成原来的 <b>${k} 倍</b>！`, result: `${cookies} 块分给 ${friends} 人，每人还是 <b>${each}</b> 块——一块都没变！`, why: `被分的总数和份数<b>同时乘同一个数</b>，每份的大小<b>不变</b>。这就是<b>商不变</b>。` })[s.stage] || '';
+  },
+  hint: v => `饼干和小伙伴<b>同时变成 ${v.k} 倍</b>——先别急着看，猜猜：每个小伙伴能分到几块？`,
+  cheer: (ok, tries) => cheerGen(ok, tries, '睁大眼睛看看是不是！')
+};
+
+/* ============ B. 最大公因数：装修猫铺地砖 ============ */
+A['m3-gcd'] = {
+  draw(s, c) {
+    const { a, b, st: _x } = s, S = s.s, v = V(), stage = s.stage, input = c.input || {}, found = input.found || [];
+    const u = Math.min(300 / a, 150 / b), rx = 150, ry = 22, w = a * u, h = b * u;
+    let g = `<rect width="480" height="270" fill="#eaf4f4"/><rect x="${rx - 8}" y="${ry - 8}" width="${w + 16}" height="${h + 16}" rx="6" fill="#b88a5a"/><rect x="${rx}" y="${ry}" width="${w}" height="${h}" fill="#f6efe2"/>`;
+    const sq = (x, y, z, i, j) => `<rect x="${rx + x * u + .8}" y="${ry + y * u + .8}" width="${z * u - 1.6}" height="${z * u - 1.6}" rx="2" fill="${(i + j) % 2 ? '#7fc4d1' : '#5fb0c0'}" stroke="#2f8a9a" stroke-width="1"/>`;
+    if (stage === 'try') {
+      for (let j = 0; j < s.rows; j++) for (let i = 0; i < s.cols; i++) g += sq(i * S, j * S, S, i, j);
+      if (s.leftoverArea > 0) {   // 铺不下的地方打红色斜线
+        g += `<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#ffe3e3"/><line x1="0" y1="0" x2="0" y2="7" stroke="#e5484d" stroke-width="2.4"/></pattern></defs>`;
+        if (s.cols * S < a) g += `<rect x="${rx + s.cols * S * u}" y="${ry}" width="${(a - s.cols * S) * u}" height="${h}" fill="url(#hatch)"/>`;
+        if (s.rows * S < b) g += `<rect x="${rx}" y="${ry + s.rows * S * u}" width="${s.cols * S * u}" height="${(b - s.rows * S) * u}" fill="url(#hatch)"/>`;
+      }
+      if (S * u > 20) g += tx(rx + S * u / 2, ry + S * u / 2 + 6, S, 18, '#fff', 900);
+    } else if (stage === 'cut' || stage === 'result') {
+      const sqs = [];   // 模型给的是“一整排”，这里展开成每一块
+      for (const { x, y, size, count } of (s.cuts || [])) { const horizontal = a - x >= b - y; for (let i = 0; i < count; i++) sqs.push({ x: x + (horizontal ? i * size : 0), y: y + (horizontal ? 0 : i * size), z: size }); }
+      const sizes = [...new Set(sqs.map(q => q.z))], pal = ['#ffd166', '#a7e08e', '#c8b7e6', '#ffb38a'], cp = s.cutProgress == null ? 1 : s.cutProgress;
+      sqs.forEach((q, idx) => {
+        const k = cl((cp * (sqs.length + 1) - idx) * 1.4), col = pal[sizes.indexOf(q.z) % 4];
+        g += `<g style="opacity:${k}"><rect x="${rx + q.x * u + .8}" y="${ry + q.y * u + .8}" width="${q.z * u - 1.6}" height="${q.z * u - 1.6}" rx="2" fill="${col}" stroke="#8a6a1f" stroke-width="1"/>${q.z * u > 24 ? tx(rx + (q.x + q.z / 2) * u, ry + (q.y + q.z / 2) * u + 6, q.z, 18, INK, 900) : ''}</g>`;
+      });
+    }
+    // 尺寸标注
+    g += tx(rx + w / 2, ry + h + 22, `${a} 格`, 15, '#4a5568', 700) + tx(rx - 22, ry + h / 2 + 5, `${b}`, 15, '#4a5568', 700, 'middle');
+    // 装修猫
+    const mood = stage === 'try' ? (s.fitsExactly ? 'smile' : 'think') : 'smile';
+    g += v.vCat ? v.vCat(60, 150, { k: 1.4, mood: mood === 'think' ? 'think' : 'smile', hat: true }) : '';
+    const say = stage === 'meet' ? '砖要一样大！' : stage === 'try' ? (S === 1 ? '拖滑块试试！' : s.fitsExactly ? '刚好铺满！' : `剩 ${s.leftoverArea} 格…`) : stage === 'cut' ? '先切最大的！' : `最大是 ${s.gcd} 格！`;
+    g += bubble(62, 74, say, 1);
+    // 滑块（try 章）
+    if (stage === 'try') {
+      const x0 = 150, x1 = 150 + w, y = 230, max = Math.min(a, b), hx = x0 + (S - 1) / Math.max(1, max - 1) * (x1 - x0);
+      g += `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#b9c7cc" stroke-width="8" stroke-linecap="round"/>`;
+      for (let m = 1; m <= max; m++) { const mx = x0 + (m - 1) / Math.max(1, max - 1) * (x1 - x0), ok = a % m === 0 && b % m === 0; g += `<circle cx="${mx}" cy="${y}" r="${found.includes(m) ? 6 : 2.6}" fill="${found.includes(m) ? '#2fb673' : '#8aa0a8'}"/>${m % 2 === 0 || max < 13 ? tx(mx, y + 19, m, 11, '#6b7b82', 600) : ''}`; }
+      g += `<g class="ahandle" data-drag="s" data-x0="${x0}" data-x1="${x1}" tabindex="0" role="slider" aria-valuemin="1" aria-valuemax="${max}" aria-valuenow="${S}" aria-label="地砖边长，拖动或用左右键" style="cursor:grab"><circle cx="${hx}" cy="${y}" r="16" fill="#ff7a45" stroke="#fff" stroke-width="3"/>${tx(hx, y + 6, S, 16, '#fff', 900)}</g>`;
+      g += tx(30, y + 5, '边长', 13, '#6b7b82', 700, 'start');
+    }
+    if (stage === 'result') g += eqBar(256, [{ s: `${a} 和 ${b} 的最大公因数` }, { s: `= ${s.gcd}`, fill: '#fff3b8' }]);
+    return g;
+  },
+  cap(s, c) {
+    const { a, b, stage } = s, S = s.s;
+    if (stage === 'meet') return `装修猫要给 <b>${a} × ${b}</b> 的房间铺<b>同样大小的正方形</b>地砖，不能切碎。想想：砖的边长可以是几？`;
+    if (stage === 'try') return s.fitsExactly && S > 1 ? `边长 <b>${S}</b>：横着 ${s.cols} 块、竖着 ${s.rows} 块，共 <b>${s.tiles}</b> 块，<b>刚好铺满</b>！它是 ${a} 和 ${b} 的<b>公因数</b>。试试更大的？` : S === 1 ? `边长 1 当然能铺满，可太小了。拖动滑块，找找<b>最大</b>的、还能刚好铺满的砖。` : `边长 <b>${S}</b>：只能铺 ${s.tiles} 块，红色斜线的地方铺不下（还剩 <b>${s.leftoverArea}</b> 格），要切碎，不行。`;
+    if (stage === 'cut') return `换个办法：先切最大的正方形，剩下的小长方形再切最大的正方形……一直切到<b>没有剩下</b>。最后一种正方形，就是最大的砖。`;
+    return `最后切出的正方形边长是 <b>${s.gcd}</b>，所以 ${a} 和 ${b} 的<b>最大公因数</b>是 <b>${s.gcd}</b>。${NAME}，你拖滑块找到的是不是同一个？`;
+  },
+  hint: () => '', cheer: (ok, t) => cheerGen(ok, t)
+};
+
+/* ============ C. 圆周长：车轮滚一圈 ============ */
+A['m7-circumference'] = {
+  draw(s, c) {
+    const { d, circumference, rotation, distance, stage } = s, v = V(), PI = Math.PI;
+    const u = Math.min(24, 80 / Math.max(d, 1)), gx = 54, gy = 172, r = d / 2 * u, rollP = circumference ? distance / circumference : 0;
+    let g = `<rect width="480" height="270" fill="#eaf6ff"/><rect y="${gy}" width="480" height="98" fill="#d6c4a0"/><rect y="${gy - 4}" width="480" height="8" fill="#8a7a58"/>`;
+    // 出发线
+    g += `<line x1="${gx}" y1="${gy - 30}" x2="${gx}" y2="${gy + 6}" stroke="#e5484d" stroke-width="3"/><path d="M${gx} ${gy - 30} l20 6 l-20 6 z" fill="#e5484d"/>${stage === 'meet' || stage === 'roll' ? tx(gx, gy + 28, '出发', 13, '#7a5b2e', 700) : ''}`;
+    // 走过的路（橙色）
+    if (distance > 0) g += `<line x1="${gx}" y1="${gy}" x2="${gx + distance * u}" y2="${gy}" stroke="#ff7a45" stroke-width="7" stroke-linecap="round"/>`;
+    // 车轮
+    const cx = gx + distance * u, cy = gy - r;
+    let spokes = ''; for (let i = 0; i < 6; i++) { const a = rotation + i * PI / 3; spokes += `<line x1="${cx}" y1="${cy}" x2="${cx + Math.sin(a) * r}" y2="${cy + Math.cos(a) * r}" stroke="#2f8a9a" stroke-width="2" opacity=".55"/>`; }
+    const dotX = cx - Math.sin(rotation) * r, dotY = cy + Math.cos(rotation) * r;
+    g += `<g><circle cx="${cx}" cy="${cy}" r="${r}" fill="#cfeef3" stroke="#2f8a9a" stroke-width="4"/>${spokes}<circle cx="${cx}" cy="${cy}" r="${Math.max(3, r * .12)}" fill="#2f8a9a"/><circle cx="${dotX}" cy="${dotY}" r="${Math.max(4, r * .13)}" fill="#e5484d" stroke="#fff" stroke-width="2"/></g>`;
+    if (stage === 'roll' && distance > 0) g += tx(Math.min(Math.max(cx, 90), 390), cy - r - 10, '红点贴地的那一刻，是起点', 12, '#e5484d', 700);
+    // 直径尺
+    const rl = d * u;
+    if (stage === 'measure' || stage === 'result') {
+      const full = s.rulersLaid != null ? s.rulersLaid : (s.rulersFull || 0), part = s.rulerPart || 0;
+      for (let i = 0; i < full; i++) g += `<g><rect x="${gx + i * rl + 1}" y="${gy + 14}" width="${rl - 2}" height="24" rx="5" fill="${i % 2 ? '#ffd166' : '#ffb347'}" stroke="#c98a00" stroke-width="2"/>${tx(gx + i * rl + rl / 2, gy + 31, `直径 ${i + 1}`, Math.min(13, rl / 5), INK, 800)}</g>`;
+      if (part > 0.001) g += `<g><rect x="${gx + full * rl + 1}" y="${gy + 14}" width="${Math.max(2, part * rl - 2)}" height="24" rx="5" fill="#ff8fab" stroke="#d6336c" stroke-width="2"/>${part * rl > 30 ? tx(gx + full * rl + part * rl / 2, gy + 31, '小半截', 12, INK, 800) : ''}</g>`;
+    }
+    // 婷菲
+    g += v.vGirl ? v.vGirl(432, 120, { k: 1.1, flip: -1, mood: stage === 'result' ? 'happy' : 'think', arm: stage === 'result' ? .8 : 0 }) : '';
+    const say = { meet: '车轮滚一圈，走多远？', roll: '看红点，滚一整圈！', measure: '拿“直径”当尺子，一把一把量！', result: `量了 3 把多一点！≈ ${fx(s.ratio)} 把` }[stage];
+    if (say) g += bubble(342, 50, say, 1);
+    // 底部
+    if (stage === 'result') {
+      g += eqBar(230, [{ s: `路长 ${fx(circumference)}` }, { s: '÷' }, { s: `直径 ${d}` }, { s: '=' }, { s: fx(s.ratio), fill: '#fff3b8' }], 14);
+      const x0 = 150, x1 = 330, y = 257, hx = x0 + (d - 1) / 5 * (x1 - x0);
+      g += `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#b9c7cc" stroke-width="7" stroke-linecap="round"/>${tx(30, y + 5, '轮子大小', 12, '#6b7b82', 700, 'start')}<g class="ahandle" data-drag="r" data-x0="${x0}" data-x1="${x1}" tabindex="0" role="slider" aria-valuemin="1" aria-valuemax="6" aria-valuenow="${d}" aria-label="轮子直径，拖动或用左右键" style="cursor:grab"><circle cx="${hx}" cy="${y}" r="12" fill="#ff7a45" stroke="#fff" stroke-width="3"/>${tx(hx, y + 5, d, 12, '#fff', 900)}</g>`;
+    }
+    return g;
+  },
+  cap(s, c) {
+    const { d, stage } = s;
+    return ({ meet: `一个<b>直径 ${d}</b> 的车轮，在地上滚一整圈，走过的路有多长？`, roll: `轮子上贴一个红点，红点贴地时出发，再次贴地就是<b>滚了一整圈</b>。橙色线就是走过的路。`, measure: `用轮子的<b>直径</b>当尺子，去量这段路：1 把、2 把、3 把……还剩<b>一小截</b>。`, result: `路长是直径的 <b>3 倍多一点</b>，约 <b>${fx(s.ratio)}</b> 倍——这个数叫<b>圆周率</b> π。拖动下面的滑块换个大小：${NAME}，比值变了吗？` })[stage] || '';
+  },
+  hint: v => `直径 ${v.d} 的轮子滚一圈，走过的路大约是直径的多少倍？先猜！`,
+  cheer: (ok, t) => cheerGen(ok, t, '这个倍数是个“神奇的数”，下面马上揭晓。')
+};
+})();
+
+/* 原理动画 2.0：独立播放器。foldLab 会搬走卡片子节点，所有监听都挂在子树内。 */
+(() => {
+'use strict';
+const api = window.ANIM2 ||= {};
+api.art ||= {};
+const specs = api.specs = Object.create(null);
+const modules = new Map();
+api.register = (mod, spec) => {
+  if (specs[spec.id]) throw new Error('重复动画 id ' + spec.id);
+  specs[spec.id] = spec;
+  if (!modules.has(mod)) modules.set(mod, []);
+  modules.get(mod).push(spec);
+};
+for (const pair of api.pending || []) api.register(...pair);
+delete api.pending;
+api.cards = mod => (modules.get(mod) || []).flatMap(spec => {
+  const art = api.art[spec.id];
+  return art?.draw && art.cap ? [makeCard(spec, art)] : [];
+});
+
+const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const bound = (n, min, max) => Math.max(min, Math.min(max, n));
+function button(parent, cls, label, click) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'btn ' + cls;
+  b.textContent = label;
+  b.onclick = click;
+  parent.append(b);
+  return b;
+}
+
+function makeCard(spec, art) {
+  const { chapters, vars, predict } = spec;
+  const W = art.W || 480, H = art.H || 270;
+  const starts = [];
+  let total = 0;
+  for (const c of chapters) { starts.push(total); total += c.dur; }
+  const last = chapters.length - 1;
+  const gate = chapters.findIndex(c => c.id === predict?.atChapter);
+  const trial = chapters.findIndex(c => c.explore);
+  const card = document.createElement('div');
+  card.className = 'card labcard animcard anim2';
+  card.innerHTML = `<h3></h3><div class="aplayer">
+    <div class="seg avars" role="group" aria-label="换一组数字"></div>
+    <div class="seg achap" role="group" aria-label="选择章节"></div>
+    <div class="astage"><svg xmlns="http://www.w3.org/2000/svg" class="qsvg labsvg" viewBox="0 0 ${W} ${H}" role="group"></svg></div>
+    <div class="acap" role="status"></div>
+    <div class="apred" hidden><strong>猜一猜</strong><div class="ahint"></div>
+      <div class="seg achoices"></div></div>
+    <div class="afeedback" role="status"></div>
+    <button type="button" class="btn primary afound" hidden>我找到了</button>
+    <div class="actl">
+      <div class="row">
+        <button type="button" class="btn aprev">上一步</button>
+        <button type="button" class="btn primary aplay"></button>
+        <button type="button" class="btn anext">下一步</button>
+      </div>
+      <input class="aseek" type="range" min="0" max="${total}" step="1" value="0" aria-label="播放进度">
+      <div class="row">
+        <button type="button" class="btn areset">↺ 重播</button>
+        <div class="seg aspeed" role="group" aria-label="播放速度"></div>
+      </div>
+    </div>
+  </div>`;
+  const get = selector => card.querySelector(selector);
+  get('h3').textContent = '🎬 原理动画：' + (art.title || spec.title);
+  const root = get('.aplayer'), stage = get('.astage'), svg = get('svg'), cap = get('.acap');
+  const seek = get('.aseek'), play = get('.aplay'), prev = get('.aprev'), next = get('.anext');
+  const panel = get('.apred'), hint = get('.ahint'), options = get('.achoices');
+  const feedback = get('.afeedback'), found = get('.afound');
+  root.dataset.anim = spec.id;
+  svg.setAttribute('aria-label', art.title || spec.title);
+
+  let variant, v, input, controls, index, elapsed, ctx, state, speed = 1;
+  let waiting, answered, attempts, explored, touched, pointer;
+  let visible = false, playing = false, raf = 0, stamp = 0, timer = 0;
+  const variants = vars.map(({ label }, i) => button(get('.avars'), 'avar', label, () => reset(i, !reduced())));
+  const steps = chapters.map((c, i) => button(get('.achap'), 'astep', c.name, () => jump(i)));
+  const speeds = [0.5, 1, 1.5].map((n, i) => button(get('.aspeed'), '', n + '×', () => {
+    speed = n;
+    select(speeds, i);
+  }));
+  function select(list, active) {
+    list.forEach((b, i) => {
+      b.classList.toggle('on', i === active);
+      b.setAttribute('aria-pressed', i === active);
+    });
+  }
+  select(speeds, 1);
+
+  function render() {
+    const { id: chapterId, dur } = chapters[index];
+    const local = dur ? elapsed / dur : 0;
+    const t = (starts[index] + elapsed) / total;
+    ctx = { t, v, input, chapterId, local, W, H };
+    state = spec.model(t, v, input, chapterId, local);
+    if (index === trial && state.fitsExactly && state.s > 1 && !input.found.includes(state.s)) {
+      input.found.push(state.s);
+      input.found.sort((a, b) => a - b);
+    }
+    // svg 根节点保留指针捕获，重绘后按 id 恢复键盘焦点。
+    const focus = svg.contains(document.activeElement) && document.activeElement.dataset.drag;
+    svg.innerHTML = art.draw(state, ctx);
+    for (const el of svg.querySelectorAll('[data-drag]')) {
+      const d = activeControl(el);
+      if (!d) { el.setAttribute('tabindex', '-1'); el.setAttribute('aria-disabled', 'true'); continue; }
+      el.style.touchAction = 'none';
+      el.setAttribute('aria-valuemin', d.min);
+      el.setAttribute('aria-valuemax', d.max);
+      el.setAttribute('aria-valuenow', input[d.id]);
+      if (focus === d.id) el.focus({ preventScroll: true });
+    }
+    const html = art.cap(state, ctx);
+    if (html !== cap.innerHTML) cap.innerHTML = html;
+    seek.value = starts[index] + elapsed;
+    const entered = root.dataset.chapter !== chapterId;
+    if (entered) {
+      root.dataset.chapter = chapterId;
+      stage.classList.remove('achap-in');
+      if (!reduced()) {
+        void stage.offsetWidth;
+        stage.classList.add('achap-in');
+      }
+    }
+    if (entered || ended() !== steps[last].classList.contains('done')) {
+      steps.forEach((b, i) => {
+        const done = i < index || ended();
+        b.textContent = (done ? '✓ ' : '') + chapters[i].name;
+        b.classList.toggle('done', done);
+        b.classList.toggle('on', i === index);
+        if (i === index) b.setAttribute('aria-current', 'step');
+        else b.removeAttribute('aria-current');
+      });
+    }
+  }
+
+  const ended = () => index === last && elapsed === chapters[last].dur;
+  const onScreen = () => visible && root.isConnected && !root.closest('details:not([open])');
+  function sync() {
+    cancelAnimationFrame(raf);
+    clearTimeout(timer);
+    prev.disabled = index === 0 && !waiting;
+    next.disabled = waiting || index === last || index === trial;
+    play.disabled = waiting || index === trial;
+    play.textContent = playing ? '⏸ 暂停' : ended() ? '▶ 再看一遍' : '▶ 播放';
+    panel.hidden = !waiting;
+    found.hidden = index !== trial;
+    if (!onScreen()) return;
+    if (playing) {
+      stamp = performance.now();
+      raf = requestAnimationFrame(tick);
+    } else if (index === trial) {
+      if (state.isGcd) {
+        timer = setTimeout(() => { if (onScreen()) finishTrial(); }, 1000);
+      } else if (!touched && !reduced()) {
+        timer = setTimeout(() => {
+          if (onScreen() && !touched) svg.querySelector('.ahandle')?.classList.add('anudge');
+        }, 5000);
+      }
+    }
+  }
+  function tick(now) {
+    if (!playing || !onScreen()) return;
+    const dt = Math.max(0, now - stamp);
+    stamp = Math.max(now, stamp);
+    elapsed += dt * speed;
+    if (elapsed >= chapters[index].dur) {
+      // 不能让掉帧或后台计时跨过猜题和自由操作。
+      if (index < last) jump(index + 1, true);
+      else { elapsed = chapters[index].dur; playing = false; render(); sync(); }
+    } else {
+      render();
+      raf = requestAnimationFrame(tick);
+    }
+  }
+
+  function ask() {
+    waiting = true;
+    index = gate - 1;
+    elapsed = chapters[index].dur;
+    playing = false;
+    render(); // 留在上一章最后一帧，不能提前画出答案。
+    hint.innerHTML = art.hint?.(v, ctx) || '';
+    options.replaceChildren();
+    for (const item of predict.choices(v)) {
+      const b = button(options, 'achoice', item.label ?? item.value, () => {
+        if (!waiting) return;
+        const ok = item.value === predict.answer(v);
+        attempts++;
+        feedback.innerHTML = art.cheer?.(ok, attempts) || '';
+        if (!ok && attempts < 3) { b.classList.add('nope'); return; }
+        // 揭晓时不再保留“再试一次”之类的文案。
+        if (!ok) feedback.textContent = '答案：' + predict.answer(v);
+        answered = true;
+        jump(gate, true, 0, true);
+        play.focus({ preventScroll: true });
+      });
+      b.dataset.choice = item.id;
+    }
+    sync();
+  }
+  function jump(i, run = playing, ms = 0, keepFeedback = false) {
+    release();
+    if (!keepFeedback) feedback.replaceChildren();
+    if (gate >= 0 && i >= gate && !answered) return ask();
+    waiting = false;
+    if (trial >= 0 && i > trial && !explored) { i = trial; ms = 0; }
+    index = i;
+    elapsed = bound(ms, 0, chapters[i].dur);
+    touched = false;
+    playing = run && i !== trial && !ended();
+    render();
+    sync();
+  }
+  function reset(i, run) {
+    variant = i;
+    v = vars[i].v;
+    select(variants, i);
+    input = trial >= 0 ? { found: [] } : {};
+    controls = (spec.drag || []).map(d => {
+      const max = typeof d.max === 'function' ? d.max(v) : d.max;
+      input[d.id] = bound(d.init(v), d.min, max);
+      return { ...d, max };
+    });
+    answered = explored = false;
+    attempts = 0;
+    jump(0, run);
+  }
+  function finishTrial() {
+    explored = true;
+    jump(trial + 1, true);
+  }
+  found.onclick = finishTrial;
+  prev.onclick = () => jump(waiting ? index : index - 1);
+  next.onclick = () => jump(index + 1);
+  play.onclick = () => {
+    if (ended()) reset(variant, true);
+    else { playing = !playing; sync(); }
+  };
+  get('.areset').onclick = () => reset(variant, true);
+  seek.oninput = () => {
+    const ms = seek.valueAsNumber;
+    let i = last;
+    while (i > 0 && ms < starts[i]) i--;
+    jump(i, false, ms - starts[i]);
+  };
+
+  function activeControl(el) {
+    return controls.find(d => d.id === el?.dataset.drag && (!d.chapter || d.chapter === ctx.chapterId));
+  }
+  function change(d, n) {
+    if (!Number.isFinite(n)) return;
+    touched = true;
+    svg.querySelector('.anudge')?.classList.remove('anudge');
+    const steps = Math.round((n - d.min) / d.step);
+    const value = bound(d.min + steps * d.step, d.min, d.max);
+    if (value === input[d.id]) return;
+    input[d.id] = value;
+    render();
+    sync();
+  }
+  function move(e) {
+    if (!pointer || pointer.id !== e.pointerId) return;
+    const matrix = svg.getScreenCTM();
+    if (!matrix) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
+    const { d, axis, from, to } = pointer;
+    if (d.map) change(d, d.map(p.x, p.y, ctx));
+    else if (from !== to) change(d, d.min + (d.max - d.min) * (p[axis] - from) / (to - from));
+  }
+  function release(e) {
+    if (!pointer || (e && pointer.id !== e.pointerId)) return;
+    const { id } = pointer;
+    pointer = null;
+    if (svg.hasPointerCapture(id)) svg.releasePointerCapture(id);
+  }
+  svg.onpointerdown = e => {
+    const el = e.target.closest('[data-drag]');
+    const d = activeControl(el);
+    if (!d || pointer || e.button !== 0) return;
+    const axis = el.hasAttribute('data-y0') ? 'y' : 'x';
+    pointer = { id: e.pointerId, d, axis, from: +el.dataset[axis + '0'], to: +el.dataset[axis + '1'] };
+    svg.setPointerCapture(e.pointerId);
+    el.focus({ preventScroll: true });
+    touched = true;
+    el.classList.remove('anudge');
+    sync();
+    move(e);
+  };
+  svg.onpointermove = move;
+  svg.onpointerup = svg.onpointercancel = svg.onlostpointercapture = release;
+  svg.onkeydown = e => {
+    const d = activeControl(e.target);
+    if (!d) return;
+    const delta = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+    if (!delta && e.key !== 'Home' && e.key !== 'End') return;
+    e.preventDefault();
+    change(d, delta ? input[d.id] + delta * d.step : e.key === 'Home' ? d.min : d.max);
+  };
+
+  reset(0, !reduced());
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      visible = entries[entries.length - 1].isIntersecting;
+      if (!visible) release();
+      sync();
+      if (!root.isConnected) observer.disconnect();
+    });
+    observer.observe(stage);
+  } else {
+    visible = true;
+    // 旧浏览器没有可见性观察器时，仍可在展开后手动播放。
+    playing = false;
+    sync();
+  }
+  return card;
+}
+})();
+
+/* 原理动画 2.0：数学模型。章节内进度由播放器给出，模型不读写 DOM。 */
+(() => {
+'use strict';
+const api = window.ANIM2 ||= {};
+const register = (mod, spec) => api.register ? api.register(mod, spec) : (api.pending ||= []).push([mod, spec]);
+const clamp = (n, lo, hi) => Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : lo;
+const unit = p => clamp(p, 0, 1);
+
+// 选项 id 与值绑定。同一组数在重播和刷新时使用相同的排列。
+function choices(v, values) {
+  const items = values.map((value, i) => ({ id: 'abc'[i], value }));
+  let seed = 2166136261;
+  for (const c of JSON.stringify(v)) seed = Math.imul(seed ^ c.charCodeAt(0), 16777619);
+  const next = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  next();
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(next() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return items;
+}
+
+register('m1', {
+  id: 'm1-quotient', title: '商不变：饼干和人数一起变',
+  vars: [2, 3, 5].map(k => ({ label: '× ' + k, v: { k } })),
+  chapters: [
+    { id: 'meet', name: '认识题目', dur: 3000 },
+    { id: 'share', name: '分饼干', dur: 4000 },
+    { id: 'multiply', name: '一起变多', dur: 4500 },
+    { id: 'result', name: '再分一次', dur: 3500 },
+    { id: 'why', name: '想一想', dur: 3000 }
+  ],
+  predict: {
+    atChapter: 'multiply',
+    choices: v => choices(v, [3, 3 * v.k, 3 / v.k]),
+    answer: () => 3
+  },
+  model(t, { k }, input, stage, local) {
+    const p = unit(local);
+    const multProgress = stage === 'multiply' ? p : +(stage === 'result' || stage === 'why');
+    // 以一人和三块饼干为一组取整，独立取整会破坏中间帧的商。
+    const friends = Math.round(4 + 4 * (k - 1) * multProgress);
+    const cookies = 3 * friends;
+    const giveProgress = stage === 'share' || stage === 'result' ? p : +(stage === 'why');
+    const shown = Math.floor(cookies * giveProgress);
+    return { cookies, friends, each: cookies / friends, k, shown, stage, giveProgress, multProgress };
+  }
+});
+
+// 每次沿长边切一排；该排起点、边长、个数均以房间的单位计。
+function cuts(a, b) {
+  let x = 0, y = 0;
+  const list = [];
+  while (x < a && y < b) {
+    const w = a - x, h = b - y, size = Math.min(w, h);
+    const count = Math.floor(Math.max(w, h) / size);
+    list.push({ x, y, size, count });
+    if (w >= h) x += count * size;
+    else y += count * size;
+  }
+  return list;
+}
+
+register('m3', {
+  id: 'm3-gcd', title: '最大公因数：铺地砖',
+  vars: [[18, 12], [20, 8], [15, 9], [16, 10]].map(v => ({ label: v.join(' × '), v })),
+  chapters: [
+    { id: 'meet', name: '认识房间', dur: 2500 },
+    { id: 'try', name: '试着铺', dur: 0, explore: true },
+    { id: 'cut', name: '切正方形', dur: 6000 },
+    { id: 'result', name: '看结果', dur: 3500 }
+  ],
+  drag: [{ id: 's', min: 1, max: v => Math.min(...v), step: 1, init: () => 1, chapter: 'try' }],
+  model(t, [a, b], input, stage, local) {
+    const s = Math.round(clamp(input?.s, 1, Math.min(a, b)));
+    const cols = Math.floor(a / s), rows = Math.floor(b / s), tiles = cols * rows;
+    const leftoverW = a % s, leftoverH = b % s;
+    const list = cuts(a, b), largest = list[list.length - 1].size;
+    return {
+      a, b, s, fitsExactly: !leftoverW && !leftoverH, cols, rows, tiles,
+      leftoverW, leftoverH, leftoverArea: a * b - tiles * s * s,
+      isGcd: s === largest, gcd: stage === 'try' ? null : largest, cuts: list,
+      cutProgress: stage === 'cut' ? unit(local) : +(stage === 'result'), stage
+    };
+  }
+});
+
+register('m7', {
+  id: 'm7-circumference', title: '圆周长：车轮滚一圈',
+  vars: [2, 3, 5].map((d, i) => ({ label: '小中大'[i] + '轮 d=' + d, v: { d } })),
+  chapters: [
+    { id: 'meet', name: '认识车轮', dur: 2500 },
+    { id: 'roll', name: '滚一圈', dur: 6000 },
+    { id: 'measure', name: '量一量', dur: 5000 },
+    { id: 'result', name: '换个车轮', dur: 3500 }
+  ],
+  predict: {
+    atChapter: 'roll',
+    choices: v => choices(v, ['约 2 倍直径', '约 3 倍多一点', '约 4 倍']),
+    answer: () => '约 3 倍多一点'
+  },
+  drag: [{ id: 'r', min: 1, max: 6, step: 0.5, init: v => v.d, chapter: 'result' }],
+  model(t, v, input, stage, local) {
+    // 手柄名 r 是契约约定的输入键，它控制直径，输出 r 才是半径。
+    const d = stage === 'result' && Number.isFinite(input?.r)
+      ? Math.round(clamp(input.r, 1, 6) * 2) / 2 : v.d;
+    const p = unit(local), roll = stage === 'roll' ? p : +(stage !== 'meet');
+    const circumference = Math.PI * d, rotation = 2 * Math.PI * roll;
+    const distance = circumference * roll, ratio = circumference / d;
+    const rulersFull = Math.floor(ratio), rulerRest = ratio - rulersFull;
+    const measured = ratio * (stage === 'measure' ? p : +(stage === 'result'));
+    const rulersLaid = Math.floor(measured), rulerPart = measured - rulersLaid;
+    return { d, r: d / 2, circumference, rotation, distance, rulersFull, rulerRest,
+      ratio, stage, ratioLive: distance / d, rulersLaid, rulerPart };
+  }
+});
+})();
+
 /* ================= 原理动画：把课本里最难懂的“为什么”演出来 =================
    每个动画 = 一个小故事 + 一段会动的图 + 随进度变化的说明，可播放、暂停、拖进度条一步步看。 */
 (() => {
@@ -3767,7 +4406,7 @@ window.mkAnimCards = id => (ANIMS[id] || []).map(animCard);
    ========================================================= */
 const VIDEO_LINES = {
   m1: [
-    '嗨婷菲！今天请你看一部两分钟的小短片：一个算式里有加、减、乘、除四个小朋友，到底谁先出手呢？',
+    '今天请你看一部两分钟的小短片：一个算式里有加、减、乘、除四个小朋友，到底谁先出手呢？',
     '婷菲去奶茶店买两杯奶茶，每杯六元，再买一个四元的面包。收银员却从左往右乱算，算成三十六元，钱包都吓得发抖啦！',
     '别慌！乘法要先出手：两杯奶茶，二乘六等于十二元，再加上面包四元，一共十六元。口诀是先乘除，后加减。',
     '要是加减在一起，比如八减三加二，它们是同级的好朋友，就要从左往右，一个一个来，不许插队跳着算。',
@@ -3817,6 +4456,7 @@ const vCat = (x, y, o = {}) => { const { k = 1, mood = 'smile', glasses = false,
 const vBread = (x, y, k = 1, o = 1) => `<g transform="translate(${x},${y}) scale(${k})" style="opacity:${o}"><path d="M-17 6 Q-20 -10 -8 -14 Q0 -19 8 -14 Q20 -10 17 6 Z" fill="#e8a24a" stroke="#a8641c" stroke-width="2"/><path d="M-8 -12 L-5 4 M0 -15 L0 4 M8 -12 L5 4" stroke="#a8641c" stroke-width="1.6"/></g>`;
 const vShop = () => { let s = `<rect width="480" height="270" fill="#fff4e0"/><rect y="196" width="480" height="74" fill="#ecd0a8"/>`; for (let i = 0; i < 12; i++) s += `<rect x="${i * 40}" y="0" width="40" height="24" fill="${i % 2 ? '#fff' : '#ff7b7b'}"/><circle cx="${i * 40 + 20}" cy="24" r="20" fill="${i % 2 ? '#fff' : '#ff7b7b'}"/>`; return s + `<rect x="182" y="40" width="116" height="24" rx="6" fill="#6b4226"/><text x="240" y="57" text-anchor="middle" style="font-size:14px;font-weight:800;fill:#ffe9b0">奶茶面包店</text>`; };
 const vCounter = () => `<rect x="0" y="168" width="480" height="44" fill="#b8793b"/><rect x="0" y="162" width="480" height="9" fill="#dca468"/>`;
+window.VART = { vGirl, vCat, vHero2, vBubble, vCoin, vStar, vBurst, vConfetti, vBread, vCup, vT, vBox, vSeg, vLerp, vRnd, vEase, vFade, vLin };   // 共用给原理动画 2.0 画角色
 
 const VIDEO_SCENES = {
   m1: [
@@ -3826,13 +4466,13 @@ const VIDEO_SCENES = {
       for (let i = 0; i < 14; i++) s += `<circle cx="${vRnd(i) * 480}" cy="${vRnd(i + 20) * 120}" r="1.6" fill="#fff" opacity="${0.4 + 0.5 * Math.abs(Math.sin(t * 8 + i))}"/>`;
       s += vT(240, -30 + vSeg(t, 0.02, 0.2) * 74, '运算小队', 36, '#ffd43b', 'middle', 900);
       const H = [['＋', '#e5484d', -60, '我是加！'], ['－', '#2f9e44', 540, '我是减！'], ['×', '#e08a00', -60, '我是乘！'], ['÷', '#7048e8', 540, '我是除！']];
-      H.forEach((h, i) => { const a = 0.14 + i * 0.12, k = vSeg(t, a, a + 0.17), tx = 78 + i * 108, run = k < 1, land = vSeg(t, a + 0.17, a + 0.24);
+      H.forEach((h, i) => { const a = 0.14 + i * 0.12, k = vSeg(t, a, a + 0.17), tx = [50, 140, 340, 430][i], run = k < 1, land = vSeg(t, a + 0.17, a + 0.24);
         s += vHero2(vLerp(h[2], tx, k), 176, h[0], h[1], { step: t * 45, bounce: run ? Math.abs(Math.sin(t * 45)) * 7 : Math.abs(Math.sin(t * 12 + i)) * 5 * land, arm: run ? 0 : land });
         s += vBubble(tx, 116, h[3], vFade(t, a + 0.18, a + 0.23, a + 0.33, a + 0.38)); });
       const g = vSeg(t, 0.66, 0.84), walking = g < 1;
       s += vGirl(vLerp(-40, 240, g), 210, { k: 1.15, step: t * 50, mood: walking ? 'happy' : 'think', bounce: walking ? Math.abs(Math.sin(t * 50)) * 4 : 0 });
-      s += vBubble(240, 148, '算式里，谁先出手？', vSeg(t, 0.86, 0.92), 170);
-      for (let i = 0; i < 4; i++) { const q = vSeg(t, 0.88 + i * 0.02, 0.95), a = t * 5 + i * 1.57; s += `<text x="${240 + Math.cos(a) * 120}" y="${130 + Math.sin(a) * 28}" text-anchor="middle" style="font-size:${22 * q}px;opacity:${q};fill:#ffd43b;font-weight:900">?</text>`; }
+      s += vBubble(240, 100, '算式里，谁先出手？', vSeg(t, 0.86, 0.92), 170);
+      for (let i = 0; i < 4; i++) { const q = vSeg(t, 0.88 + i * 0.02, 0.95), a = t * 5 + i * 1.57, qx = [118, 146, 334, 362][i], qy = [92, 70, 70, 92][i] + Math.sin(a) * 4; s += `<text x="${qx}" y="${qy}" text-anchor="middle" style="font-size:${22 * q}px;opacity:${q};fill:#ffd43b;font-weight:900">?</text>`; }
       if (t > 0.9) s += vConfetti(t, 20, vSeg(t, 0.9, 0.95));
       const cur = 1 - vSeg(t, 0, 0.18); return `<rect x="${-cur * 240}" width="240" height="270" fill="#a8243a" opacity="${cur > 0 ? 1 : 0}"/><rect x="${240 + (1 - cur) * 240}" width="240" height="270" fill="#a8243a" opacity="${cur > 0 ? 1 : 0}"/>` .replace(/^/, s);
     },
@@ -3841,7 +4481,7 @@ const VIDEO_SCENES = {
       let s = vShop();
       s += vCat(392, 170, { mood: t > 0.22 && t < 0.6 ? 'think' : 'smile', k: 1.15 }) + vCounter();
       const a = vSeg(t, 0.04, 0.16);
-      s += vBread(215, 150, a) + vCup(262, 146, a, a) + vCup(300, 146, a, a) + vT(215, 190, '4 元', 14, '#fff', 'middle', 800) + vT(281, 190, '每杯 6 元', 14, '#fff', 'middle', 800);
+      s += vBread(215, 150, a) + vCup(262, 150, 0.8 * a, a) + vCup(300, 150, 0.8 * a, a) + vT(215, 190, '4 元', 14, '#fff', 'middle', 800) + vT(281, 190, '每杯 6 元', 14, '#fff', 'middle', 800);
       s += vBox(130, 66, 220, 42, 'rgba(255,255,255,.85)', INK, 12, vSeg(t, 0.1, 0.2));
       const toks = [['4', 160], ['＋', 195], ['2', 230], ['×', 265], ['6', 300]];
       const m1 = vSeg(t, 0.4, 0.5), m2 = vSeg(t, 0.56, 0.64);
@@ -3851,12 +4491,12 @@ const VIDEO_SCENES = {
         s += vChip(px, 87, x[0], { op, size: 20, col: i === 1 || i === 3 ? '#e5484d' : INK }); });
       s += vChip(vLerp(195, 240, m2), 87, '6', { op: vSeg(t, 0.46, 0.5) * (1 - vSeg(t, 0.62, 0.66)), size: 22, col: '#e5484d', hl: true });
       s += vChip(240, 87, '36', { op: vSeg(t, 0.62, 0.68), size: 26, col: '#e5484d', hl: true });
-      if (t > 0.26 && t < 0.62) { const k = vLin(t, 0.3, 0.52); s += `<path d="M150 118 H${150 + 180 * k}" stroke="#e5484d" stroke-width="4" stroke-linecap="round"/>` + vT(150, 132, '从左往右 →', 13, '#e5484d', 'start', 800); }
-      s += vBubble(392, 118, '先加再乘，三十六！', vFade(t, 0.5, 0.56, 0.78, 0.84), 150);
-      s += vBox(165, 178, 70, 22, '#2b2f3a', 'none', 4, vSeg(t, 0.64, 0.7)) + vT(200, 195, '36 元', 16, vSeg(t, 0.64, 0.7) > 0 ? '#ff6b6b' : 'none', 'middle', 800);
+      if (t > 0.26 && t < 0.62) { const k = vLin(t, 0.3, 0.52); s += `<path d="M150 112 H${150 + 180 * k}" stroke="#e5484d" stroke-width="4" stroke-linecap="round"/>` + vT(150, 127, '从左往右 →', 13, '#e5484d', 'start', 800); }
+      s += vBubble(403, 138, '先加再乘，三十六！', vFade(t, 0.5, 0.56, 0.78, 0.84), 150);
+      s += vBox(118, 178, 66, 22, '#2b2f3a', 'none', 4, vSeg(t, 0.64, 0.7)) + vT(151, 195, '36 元', 16, vSeg(t, 0.64, 0.7) > 0 ? '#ff6b6b' : 'none', 'middle', 800);
       const shock = vSeg(t, 0.66, 0.74);
       s += vGirl(82, 214, { k: 1.15, mood: shock > 0.2 ? 'shock' : 'happy', arm: shock * Math.abs(Math.sin(t * 30)), bounce: shock > 0 ? Math.abs(Math.sin(t * 28)) * 3 : 0 });
-      for (let i = 0; i < 7; i++) { const k = vLin(t, 0.7 + i * 0.025, 0.86 + i * 0.01); if (k > 0 && k < 1) s += vCoin(vLerp(100, 380, k), vLerp(185, 150, k) - Math.sin(k * 3.14) * 70, 1, 1); }
+      for (let i = 0; i < 7; i++) { const k = vLin(t, 0.7 + i * 0.025, 0.86 + i * 0.01); if (k > 0 && k < 1) s += vCoin(vLerp(125, 380, k), vLerp(160, 150, k) - Math.sin(k * 3.14) * 38, 1, 1); }
       s += vBubble(82, 142, '三十六元？！', vFade(t, 0.74, 0.8, 0.96, 1), 110);
       const st = vSeg(t, 0.86, 0.93); if (st > 0) s += `<g transform="translate(400,225) rotate(-14) scale(${0.5 + 0.5 * st})" style="opacity:${st}"><rect x="-52" y="-20" width="104" height="40" rx="8" fill="none" stroke="#e5484d" stroke-width="5"/><text y="9" text-anchor="middle" style="font-size:26px;font-weight:900;fill:#e5484d">算错啦!</text></g>`;
       return s;
@@ -3864,19 +4504,20 @@ const VIDEO_SCENES = {
     // 3 正确算法：乘法英雄登场，金币列阵
     t => {
       let s = vShop() + vCat(440, 170, { glasses: true, k: 1.15 }) + vCounter();
-      s += vBubble(432, 112, '重新算！先乘除！', vFade(t, 0.0, 0.05, 0.16, 0.22), 130);
+      s += vBubble(420, 106, '重新算！先乘除！', vFade(t, 0.0, 0.05, 0.16, 0.22), 126);
       s += vBox(125, 68, 230, 38, 'rgba(255,255,255,.92)', INK, 12);
       const m = vSeg(t, 0.5, 0.62), hl = vSeg(t, 0.2, 0.3) > 0.5 && t < 0.62;
-      s += vChip(160, 87, '4', { size: 20 }) + vChip(195, 87, '＋', { size: 20, col: '#e5484d' });
-      s += vChip(vLerp(245, 260, m), 87, t > 0.6 ? '12' : '2 × 6', { size: 20, hl: hl || (t > 0.6 && t < 0.72), col: '#e08a00' });
-      if (t > 0.74) s += vChip(vLerp(260, 232, vSeg(t, 0.74, 0.8)), 87, t > 0.8 ? '16' : '12 ＋ 4', { size: 20, hl: true, col: '#2f9e44' });
-      const hk = vSeg(t, 0.08, 0.24); s += vHero2(vLerp(330, 392, hk), vLerp(-30, 96, hk), '×', '#e08a00', { k: 0.55, arm: 1, bounce: Math.sin(t * 20) * 3 });
+      const early = t < 0.74;   // 后半段 4 和 ＋ 并进同一个筹码，不再叠在一起
+      s += vChip(148, 87, '4', { size: 20, op: early ? 1 : 0 }) + vChip(182, 87, '＋', { size: 20, col: '#e5484d', op: early ? 1 : 0 });
+      if (early) s += vChip(252, 87, t > 0.6 ? '12' : '2 × 6', { size: 20, hl: hl || (t > 0.6 && t < 0.72), col: '#e08a00' });
+      else s += vChip(240, 87, t > 0.8 ? '16' : '4 ＋ 12', { size: 20, hl: true, col: '#2f9e44' });
+      const hk = vSeg(t, 0.08, 0.24); s += vHero2(vLerp(60, 78, hk), vLerp(-30, 84, hk), '×', '#e08a00', { k: 0.55, arm: 1, bounce: Math.sin(t * 20) * 3 });
       const cups = vSeg(t, 0.3, 0.42);
-      s += vBread(292, 150, 1, 1) + vCup(vLerp(318, 332, cups), 148, 1, 1) + vCup(vLerp(380, 362, cups), 148, 1, 1);
-      for (let i = 0; i < 12; i++) { const ap = vSeg(t, 0.36 + i * 0.012, 0.4 + i * 0.012), r = Math.floor(i / 6), c = i % 6; s += vCoin(140 + c * 20, 123 + r * 17, ap, ap); }
-      if (t > 0.38 && t < 0.62) s += vT(270, 134, '2 个 6 ＝ 12', 13, '#e08a00', 'middle', 800);
-      for (let i = 0; i < 4; i++) { const ap = vSeg(t, 0.62 + i * 0.03, 0.68 + i * 0.03); s += vCoin(140 + i * 20, 157, ap, ap); }
-      if (t > 0.62 && t < 0.78) s += vT(250, 160, '再加面包 4 元', 13, '#e08a00', 'middle', 800);
+      s += vBread(292, 150, 1, 1) + vCup(vLerp(318, 332, cups), 150, 0.8, 1) + vCup(vLerp(380, 362, cups), 150, 0.8, 1);
+      for (let i = 0; i < 12; i++) { const ap = vSeg(t, 0.36 + i * 0.012, 0.4 + i * 0.012), r = Math.floor(i / 6), c = i % 6; s += vCoin(140 + c * 20, 121 + r * 16, ap, ap); }
+      if (t > 0.38 && t < 0.62) s += vT(250, 196, '2 个 6 ＝ 12', 15, '#ffe9b0', 'middle', 800);
+      for (let i = 0; i < 4; i++) { const ap = vSeg(t, 0.62 + i * 0.03, 0.68 + i * 0.03); s += vCoin(140 + i * 20, 153, ap, ap); }
+      if (t > 0.62 && t < 0.78) s += vT(250, 196, '再加面包 4 元', 15, '#ffe9b0', 'middle', 800);
       const rg = vSeg(t, 0.78, 0.84); s += vBox(160, 180, 90, 26, '#2b2f3a', 'none', 5, rg) + vT(205, 199, '16 元', 18, rg > 0 ? '#69db7c' : 'none', 'middle', 800);
       const jump = vSeg(t, 0.84, 0.9);
       s += vGirl(62, 214, { k: 1.15, mood: 'happy', arm: jump, bounce: jump > 0 ? Math.abs(Math.sin(t * 40)) * 10 : 0 });
@@ -3887,26 +4528,26 @@ const VIDEO_SCENES = {
     // 4 同级运算：踩石头从左往右；插队君被拦下
     t => {
       let s = `<rect width="480" height="270" fill="#d7f0ff"/><rect y="150" width="480" height="120" fill="#bde7a6"/><path d="M0 205 Q120 180 240 205 T480 205 L480 235 Q360 255 240 235 T0 235 Z" fill="#e9d7a8"/>`;
-      s += `<circle cx="410" cy="40" r="22" fill="#ffd43b"/>` + [0, 1, 2].map(i => `<ellipse cx="${(80 + i * 160 + t * 30) % 520}" cy="${46 + i * 12}" rx="30" ry="11" fill="#fff" opacity=".9"/>`).join('');
+      s += `<circle cx="450" cy="34" r="20" fill="#ffd43b"/>` + [0, 1, 2].map(i => `<ellipse cx="${(80 + i * 160 + t * 30) % 520}" cy="${46 + i * 12}" rx="30" ry="11" fill="#fff" opacity=".9"/>`).join('');
       const P = [70, 155, 240, 325, 410], tk = ['8', '－', '3', '＋', '2'];
-      P.forEach((x, i) => { const a = vSeg(t, i * 0.02, 0.1 + i * 0.02); s += `<ellipse cx="${x}" cy="192" rx="${33 * a}" ry="${14 * a}" fill="#9aa5b5" stroke="#6b7685" stroke-width="2"/>` + vChip(x, 158, tk[i], { size: 22, op: a, col: i % 2 ? '#e5484d' : INK }); });
-      s += vBox(140, 52, 200, 40, 'rgba(255,255,255,.92)', INK, 12);
+      P.forEach((x, i) => { const a = vSeg(t, i * 0.02, 0.1 + i * 0.02); s += `<ellipse cx="${x}" cy="192" rx="${33 * a}" ry="${14 * a}" fill="#9aa5b5" stroke="#6b7685" stroke-width="2"/>` + vChip(x, 76, tk[i], { size: 22, op: a, col: i % 2 ? '#e5484d' : INK }); });
+      s += vBox(90, 8, 300, 36, 'rgba(255,255,255,.92)', INK, 12);
       // 插队君
       const w = vLin(t, 0.12, 0.34), out = vSeg(t, 0.38, 0.5);
-      if (t > 0.1 && out < 1) { const px = out > 0 ? vLerp(325, 560, out) : vLerp(520, 325, vEase(w)); const py = 140 - Math.sin(Math.min(1, w * 3) * 3.14) * 40 - (out > 0 ? Math.sin(out * 3.14) * 60 : 0);
+      if (t > 0.1 && out < 1) { const px = out > 0 ? vLerp(325, 560, out) : vLerp(520, 325, vEase(w)); const py = 150 - Math.sin(Math.min(1, w * 3) * 3.14) * 22 - (out > 0 ? Math.sin(out * 3.14) * 30 : 0);
         s += vHero2(px, py + 10, '插', '#d6336c', { k: 0.62, arm: w > 0.9 ? 1 : 0, face: out > 0 ? 'sad' : 'smile', step: t * 30 }); }
-      s += vBubble(325, 108, '我先算 3＋2！', vFade(t, 0.24, 0.3, 0.37, 0.41), 112);
-      s += t < 0.42 && t > 0.3 ? vT(240, 79, '3＋2＝5，8－5＝3 ❌', 17, '#e5484d', 'middle', 800) : '';
-      if (t > 0.38 && t < 0.52) s += vT(238, 130, '✋ 不许插队！', 22 * vSeg(t, 0.38, 0.43), '#e5484d', 'middle', 900);
+      s += vBubble(325, 124, '我先算 3＋2！', vFade(t, 0.24, 0.3, 0.37, 0.41), 112);
+      s += t < 0.42 && t > 0.3 ? vT(240, 32, '3＋2＝5，8－5＝3 ❌', 16, '#e5484d', 'middle', 800) : '';
+      if (t > 0.38 && t < 0.52) s += vT(205, 134, '✋ 不许插队！', 22 * vSeg(t, 0.38, 0.43), '#e5484d', 'middle', 900);
       // 婷菲踩石头
-      const T = [0.5, 0.58, 0.66, 0.78, 0.88]; let gx = P[0], gy = 160, mood = 'think';
-      for (let i = 0; i < 4; i++) if (t >= T[i] && t < T[i + 1]) { const k = vLin(t, T[i], T[i + 1]); gx = vLerp(P[i], P[i + 1], vEase(k)); gy = 160 - Math.sin(k * 3.14) * 34; mood = 'happy'; }
+      const T = [0.5, 0.58, 0.66, 0.78, 0.88]; let gx = P[0], gy = 146, mood = 'think';
+      for (let i = 0; i < 4; i++) if (t >= T[i] && t < T[i + 1]) { const k = vLin(t, T[i], T[i + 1]); gx = vLerp(P[i], P[i + 1], vEase(k)); gy = 146 - Math.sin(k * 3.14) * 18; mood = 'happy'; }
       if (t >= T[4]) { gx = P[4]; mood = 'happy'; } else if (t < T[0]) { gx = P[0]; }
-      s += vGirl(gx, gy + 8, { k: 0.95, mood, step: 0, arm: t > 0.9 ? Math.abs(Math.sin(t * 30)) : 0 });
-      if (t > 0.5 && t < 0.62) s += vT(240, 79, t > 0.6 ? '先算 8 － 3 ＝ 5' : '从左往右，一步一步', 17, '#e08a00', 'middle', 800);
-      if (t >= 0.62 && t < 0.8) s += vT(240, 79, '先算 8 － 3 ＝ 5', 17, '#e08a00', 'middle', 800);
-      if (t >= 0.8) s += vT(240, 79, '再算 5 ＋ 2 ＝ 7 ✅', 17, '#2f9e44', 'middle', 800);
-      if (t > 0.9) s += vStar(70, 100, 12 * vSeg(t, 0.9, 0.95), t * 200) + vStar(410, 100, 12 * vSeg(t, 0.92, 0.97), -t * 200) + vBurst(P[4], 120, vLin(t, 0.9, 1), '#ffd43b');
+      s += vGirl(gx, gy + 4, { k: 0.95, mood, step: 0, arm: t > 0.9 ? Math.abs(Math.sin(t * 30)) : 0 });
+      if (t > 0.5 && t < 0.62) s += vT(240, 32, t > 0.6 ? '先算 8 － 3 ＝ 5' : '从左往右，一步一步', 17, '#e08a00', 'middle', 800);
+      if (t >= 0.62 && t < 0.8) s += vT(240, 32, '先算 8 － 3 ＝ 5', 17, '#e08a00', 'middle', 800);
+      if (t >= 0.8) s += vT(240, 32, '再算 5 ＋ 2 ＝ 7 ✅', 17, '#2f9e44', 'middle', 800);
+      if (t > 0.9) s += vStar(28, 72, 12 * vSeg(t, 0.9, 0.95), t * 200) + vStar(452, 72, 12 * vSeg(t, 0.92, 0.97), -t * 200) + vBurst(P[4], 140, vLin(t, 0.9, 1), '#ffd43b');
       return s;
     },
     // 5 括号：贵宾包间
@@ -3914,7 +4555,7 @@ const VIDEO_SCENES = {
       let s = `<rect width="480" height="270" fill="#fdf0e6"/><rect y="206" width="480" height="64" fill="#e6c9a8"/>`;
       s += `<rect x="40" y="62" width="214" height="142" rx="14" fill="#fff8e1" stroke="#e08a00" stroke-width="${3 + 2 * Math.abs(Math.sin(t * 6))}"/><rect x="60" y="40" width="174" height="26" rx="8" fill="#e08a00"/>` + vT(147, 59, '👑 VIP 贵宾包间', 15, '#fff', 'middle', 900);
       s += `<rect x="54" y="190" width="186" height="14" fill="#c0392b"/>`;
-      s += vCat(280, 200, { hat: true, k: 0.95, mood: 'smile' }) + vBubble(280, 142, '里面先算哦！', vFade(t, 0.04, 0.1, 0.22, 0.28), 110);
+      s += vCat(280, 200, { hat: true, k: 0.95, mood: 'smile' }) + vBubble(312, 146, '里面先算哦！', vFade(t, 0.04, 0.1, 0.22, 0.28), 110);
       const walk = vSeg(t, 0.08, 0.32), meet = vSeg(t, 0.36, 0.46), pop = vSeg(t, 0.46, 0.52), ex = vSeg(t, 0.62, 0.76);
       if (meet < 1) {
         s += vHero2(vLerp(-30, vLerp(108, 147, meet), walk), 168, '4', '#4dabf7', { k: 0.62, step: t * 40, bounce: walk < 1 ? Math.abs(Math.sin(t * 40)) * 5 : 0 });
@@ -3922,30 +4563,30 @@ const VIDEO_SCENES = {
       }
       s += vBurst(147, 150, vLin(t, 0.45, 0.58), '#ffd43b', 14, 60);
       const six = vSeg(t, 0.46, 0.54);
-      if (six > 0) s += vHero2(vLerp(147, 430, ex), 170, '6', '#e5484d', { k: 0.5 + 0.2 * six, arm: pop * (1 - ex), step: ex > 0 ? t * 40 : 0, bounce: ex > 0 && ex < 1 ? Math.abs(Math.sin(t * 40)) * 5 : Math.abs(Math.sin(t * 14)) * 3 });
+      if (six > 0) s += vHero2(vLerp(147, 430, ex), 170 - Math.sin(ex * 3.1416) * 78, '6', '#e5484d', { k: 0.5 + 0.2 * six, arm: pop * (1 - ex), step: ex > 0 ? t * 40 : 0, bounce: ex > 0 && ex < 1 ? Math.abs(Math.sin(t * 40)) * 5 : Math.abs(Math.sin(t * 14)) * 3 });
       s += vBox(130, 8, 220, 30, 'rgba(255,255,255,.9)', INK, 10, vSeg(t, 0.02, 0.1)) + vChip(240, 23, '( 4 ＋ 2 ) × 6', { size: 17, op: vSeg(t, 0.02, 0.1), hl: t > 0.5 && t < 0.62 });
-      if (t > 0.5) s += vT(147, 222, '4 ＋ 2 ＝ 6', 16, '#e08a00', 'middle', 800);
+      if (t > 0.5) s += vT(147, 233, '4 ＋ 2 ＝ 6', 16, '#e08a00', 'middle', 800);
       // 套餐 × 6
-      for (let i = 0; i < 6; i++) { const ap = vSeg(t, 0.68 + i * 0.04, 0.74 + i * 0.04); if (ap > 0) { const bx = 262 + i * 36; s += `<g transform="translate(${bx},${236 - 20 * (1 - ap)}) scale(${ap})"><rect x="-15" y="-16" width="30" height="30" rx="6" fill="#fff" stroke="#e08a00" stroke-width="2"/><g transform="scale(.5)">${vBread(-14, -2)}</g><text y="13" text-anchor="middle" style="font-size:9px;fill:#e08a00;font-weight:800">套餐</text></g>`; } }
-      if (t > 0.9) s += vBox(180, 100, 120, 40, '#2f9e44', 'none', 10, vSeg(t, 0.9, 0.95)) + vT(240, 128, '6 份 ＝ 36 元', 18, '#fff', 'middle', 900);
+      for (let i = 0; i < 6; i++) { const ap = vSeg(t, 0.68 + i * 0.04, 0.74 + i * 0.04); if (ap > 0) { const bx = 322 + i * 27; s += `<g transform="translate(${bx},${240 - 20 * (1 - ap)}) scale(${ap * 0.88})"><rect x="-15" y="-16" width="30" height="30" rx="6" fill="#fff" stroke="#e08a00" stroke-width="2"/><g transform="scale(.5)">${vBread(-14, -2)}</g><text y="13" text-anchor="middle" style="font-size:9px;fill:#e08a00;font-weight:800">套餐</text></g>`; } }
+      if (t > 0.9) s += vBox(296, 84, 150, 40, '#2f9e44', 'none', 10, vSeg(t, 0.9, 0.95)) + vT(371, 112, '6 份 ＝ 36 元', 18, '#fff', 'middle', 900);
       return s;
     },
     // 6 分配律：巧克力刀切成两块
     t => {
       let s = `<rect width="480" height="270" fill="#ffe8d6"/><rect y="190" width="480" height="80" fill="#c98b57"/><rect y="186" width="480" height="8" fill="#e3b07e"/>`;
-      s += vT(240, 32, '25 × ( 4 ＋ 8 )', 24, INK, 'middle', 900);
-      const cw = 26, ch = 15, x0 = 84, y0 = 66, sep = 16 * vSeg(t, 0.46, 0.56) * (1 - vSeg(t, 0.62, 0.72));
+      s += vT(18, 34, '25 × ( 4 ＋ 8 )', 22, INK, 'start', 900);
+      const cw = 26, ch = 15, x0 = 150, y0 = 84, sep = 16 * vSeg(t, 0.46, 0.56) * (1 - vSeg(t, 0.62, 0.72));
       for (let r = 0; r < 5; r++) for (let c = 0; c < 12; c++) { const ap = vSeg(t, 0.02 + c * 0.008 + r * 0.004, 0.12 + c * 0.008), left = c < 4, dx = left ? -sep : sep, tint = vSeg(t, 0.2, 0.3);
         const col = left ? `rgb(${130 + 40 * tint | 0},${74 - 20 * tint | 0},${42})` : `rgb(${100},${74 + 30 * tint | 0},${42})`;
         s += `<g style="opacity:${ap}"><rect x="${x0 + c * cw + dx + 1}" y="${y0 + r * ch + 1 - (1 - ap) * 20}" width="${cw - 2}" height="${ch - 2}" rx="3" fill="${col}"/><rect x="${x0 + c * cw + dx + 4}" y="${y0 + r * ch + 3 - (1 - ap) * 20}" width="${cw - 8}" height="3" rx="1.5" fill="rgba(255,255,255,.25)"/></g>`; }
-      s += vT(x0 - 22, y0 + 44, '25 行', 13, INK, 'middle', 800);
+      s += vT(x0 - 36, y0 + 42, '25 行', 13, INK, 'middle', 800);
       const br = vSeg(t, 0.2, 0.3);
       s += `<g style="opacity:${br}"><path d="M${x0} ${y0 - 10} v-6 h${4 * cw - sep} v6" stroke="#e5484d" stroke-width="3" fill="none"/><path d="M${x0 + 4 * cw + sep} ${y0 - 10} v-6 h${8 * cw - sep} v6" stroke="#2f9e44" stroke-width="3" fill="none"/></g>` + vT(x0 + 2 * cw, y0 - 22, '4 列', 14, '#e5484d', 'middle', 800).replace('<text', `<text opacity="${br}"`) + vT(x0 + 8 * cw, y0 - 22, '8 列', 14, '#2f9e44', 'middle', 800).replace('<text', `<text opacity="${br}"`);
       // 刀
-      const kn = vLin(t, 0.34, 0.5), ky = vLerp(46, 160, vEase(kn)) * (t < 0.46 ? 1 : 1) - 0, kb = t > 0.5 ? 1 - vSeg(t, 0.5, 0.56) : 1;
+      const kn = vLin(t, 0.34, 0.5), ky = vLerp(78, 167, vEase(kn)) * (t < 0.46 ? 1 : 1) - 0, kb = t > 0.5 ? 1 - vSeg(t, 0.5, 0.56) : 1;
       if (t > 0.32 && t < 0.58) s += `<g transform="translate(${x0 + 4 * cw},${t < 0.5 ? ky - 60 : 100 - 60 * vSeg(t, 0.5, 0.56)})" style="opacity:${kb}"><rect x="-3" y="-34" width="6" height="26" rx="2" fill="#6b4226"/><path d="M-6 -8 L6 -8 L2 52 L-2 52 Z" fill="#dfe6ee" stroke="#8795a6" stroke-width="2"/></g>`;
-      if (sep > 4) s += vT(x0 + 2 * cw - sep, y0 + 50, '25×4＝100', 15, '#fff', 'middle', 900) + vT(x0 + 8 * cw + sep, y0 + 50, '25×8＝200', 15, '#fff', 'middle', 900);
-      if (t > 0.74) s += vT(240, 172, '一整块 ＝ 两小块加起来：100 ＋ 200 ＝ 300', 15, INK, 'middle', 800).replace('<text', `<text opacity="${vSeg(t, 0.74, 0.8)}"`);
+      if (sep > 4) s += vBox(x0 + 2 * cw - sep - 46, y0 + 26, 92, 24, 'rgba(43,47,58,.82)', 'none', 8) + vT(x0 + 2 * cw - sep, y0 + 43, '25×4＝100', 14, '#fff', 'middle', 900) + vBox(x0 + 8 * cw + sep - 46, y0 + 26, 92, 24, 'rgba(43,47,58,.82)', 'none', 8) + vT(x0 + 8 * cw + sep, y0 + 43, '25×8＝200', 14, '#fff', 'middle', 900);
+      if (t > 0.74) s += vT(240, 181, '一整块 ＝ 两小块加起来：100 ＋ 200 ＝ 300', 15, INK, 'middle', 800).replace('<text', `<text opacity="${vSeg(t, 0.74, 0.8)}"`);
       s += vBox(70, 206, 340, 52, 'rgba(255,255,255,.92)', INK, 12, vSeg(t, 0.78, 0.86));
       if (t > 0.78) s += vT(240, 230, '25×(4＋8) ＝ 25×4 ＋ 25×8', 19, INK, 'middle', 900).replace('<text', `<text opacity="${vSeg(t, 0.78, 0.86)}"`) + vT(240, 250, '＝ 100 ＋ 200 ＝ 300 ✅', 17, '#2f9e44', 'middle', 900).replace('<text', `<text opacity="${vSeg(t, 0.86, 0.93)}"`);
       s += vGirl(440, 205, { k: 0.85, flip: -1, mood: t > 0.74 ? 'happy' : 'think', arm: t > 0.9 ? 1 : 0, bounce: t > 0.9 ? Math.abs(Math.sin(t * 40)) * 8 : 0 });
@@ -3958,15 +4599,15 @@ const VIDEO_SCENES = {
       const att = vSeg(t, 0.26, 0.46), snap = vSeg(t, 0.46, 0.52), x25 = vLerp(84, 218, att), x4 = vLerp(396, 262, att);
       if (t < 0.5) for (let i = 0; i < 3; i++) { const o = vSeg(t, 0.12, 0.2) * (1 - snap); s += `<path d="M${x25 + 28} ${150 - i * 10} Q240 ${70 - i * 18} ${x4 - 28} ${150 - i * 10}" stroke="#74c0fc" stroke-width="2" fill="none" stroke-dasharray="6 6" stroke-dashoffset="${-t * 120}" opacity="${o}"/>`; }
       const j = vSeg(t, 0.26, 0.46);
-      s += vBubble(240, 100, '25 和 4 是好朋友！', vFade(t, 0.12, 0.2, 0.3, 0.36), 160) ;
-      if (t < 0.5 || (t > 0.62 && t < 0.74)) { const fy = t < 0.5 ? 150 - Math.sin(j * 3.14) * 78 : 150, fx = t < 0.5 ? 240 : vLerp(240, 395, vSeg(t, 0.62, 0.74)); const vis = vSeg(t, 0.06, 0.14); s += `<g style="opacity:${vis}"><circle cx="${fx}" cy="${fy}" r="24" fill="#9aa5b5"/><circle cx="${fx - 8}" cy="${fy - 4}" r="3" fill="#fff"/><circle cx="${fx + 8}" cy="${fy - 4}" r="3" fill="#fff"/><path d="M${fx - 7} ${fy + 7} Q${fx} ${fy + ((t > 0.26 && t < 0.46) ? 3 : 13)} ${fx + 7} ${fy + 7}" stroke="#fff" stroke-width="2.4" fill="none"/><text x="${fx}" y="${fy - 30}" text-anchor="middle" style="font-size:17px;font-weight:900;fill:#fff">17</text></g>`; }
+      s += vBubble(240, 66, '25 和 4 是好朋友！', vFade(t, 0.12, 0.2, 0.3, 0.36), 160) ;
+      if (t < 0.5 || (t > 0.62 && t < 0.74)) { const fy = t < 0.5 ? 150 - Math.sin(j * 3.14) * 52 : 150, fx = t < 0.5 ? 240 : vLerp(240, 395, vSeg(t, 0.62, 0.74)); const vis = vSeg(t, 0.06, 0.14); s += `<g style="opacity:${vis}"><circle cx="${fx}" cy="${fy}" r="26" fill="#9aa5b5"/><circle cx="${fx - 8}" cy="${fy - 11}" r="2.6" fill="#fff"/><circle cx="${fx + 8}" cy="${fy - 11}" r="2.6" fill="#fff"/><path d="M${fx - 6} ${fy - 3} Q${fx} ${fy + ((t > 0.26 && t < 0.46) ? -1 : 4)} ${fx + 6} ${fy - 3}" stroke="#fff" stroke-width="2.2" fill="none"/><text x="${fx}" y="${fy + 19}" text-anchor="middle" style="font-size:15px;font-weight:900;fill:#fff">17</text></g>`; }
       if (t < 0.5) s += vHero2(x25, 168, '25', '#e5484d', { k: 0.75, arm: 0.3, bounce: Math.abs(Math.sin(t * 20)) * 3 }) + vHero2(x4, 168, '4', '#7048e8', { k: 0.75, arm: 0.3, bounce: Math.abs(Math.sin(t * 20 + 1)) * 3 });
       s += vBurst(240, 168, vLin(t, 0.46, 0.6), '#ffd43b', 16, 70);
       if (t >= 0.46) { const gb = vSeg(t, 0.46, 0.54), sc = (1 + 0.2 * Math.sin(Math.min(1, vLin(t, 0.46, 0.6)) * 9) * (1 - vLin(t, 0.46, 0.7))) * gb; s += `<g transform="translate(${vLerp(240, 150, vSeg(t, 0.62, 0.72))},168) scale(${sc})"><circle r="38" fill="#ffd43b" stroke="#e08a00" stroke-width="3"/><circle cx="-12" cy="-9" r="4" fill="#2b2f3a"/><circle cx="12" cy="-9" r="4" fill="#2b2f3a"/><path d="M-11 6 Q0 18 11 6" stroke="#2b2f3a" stroke-width="3" fill="none"/><text y="-44" text-anchor="middle" style="font-size:22px;font-weight:900;fill:#ffd43b">100</text></g>`; }
-      if (t > 0.5 && t < 0.62) s += vT(240, 98, '❤ 25 × 4 ＝ 100', 20, '#ff8fab', 'middle', 900);
+      if (t > 0.5 && t < 0.62) s += vT(240, 78, '❤ 25 × 4 ＝ 100', 20, '#ff8fab', 'middle', 900);
       // 17 袋 100
       for (let i = 0; i < 17; i++) { const ap = vSeg(t, 0.74 + i * 0.012, 0.78 + i * 0.012), r = Math.floor(i / 6), c = i % 6; if (ap > 0) s += `<g transform="translate(${236 + c * 40},${96 + r * 44 + (1 - ap) * -30}) scale(${ap})"><path d="M-12 12 Q-16 -4 -6 -10 L-8 -16 L8 -16 L6 -10 Q16 -4 12 12 Z" fill="#c9a26b" stroke="#8a6a3a" stroke-width="2"/><text y="8" text-anchor="middle" style="font-size:10px;font-weight:900;fill:#fff">100</text></g>`; }
-      if (t > 0.74) { const n = Math.min(17, Math.floor(vLin(t, 0.74, 0.96) * 17 + 0.999)); s += vBox(14, 214, 120, 32, 'rgba(0,0,0,.35)', '#ffd43b', 8) + vT(74, 238, `${n * 100}`, 22, '#ffd43b', 'middle', 900); s += vT(74, 208, '× 17 袋', 13, '#fff', 'middle', 800); }
+      if (t > 0.74) { const n = Math.min(17, Math.floor(vLin(t, 0.74, 0.96) * 17 + 0.999)); s += vBox(14, 214, 120, 32, 'rgba(0,0,0,.35)', '#ffd43b', 8) + vT(74, 238, `${n * 100}`, 22, '#ffd43b', 'middle', 900); s += vT(74, 206, '× 17 袋', 13, '#fff', 'middle', 800); }
       if (t > 0.96) s += vT(240, 262, '＝ 1700 ✅', 18, '#69db7c', 'middle', 900);
       return s;
     },
@@ -3977,14 +4618,14 @@ const VIDEO_SCENES = {
       s += `<rect y="224" width="480" height="46" fill="#3a2a5c"/><rect y="220" width="480" height="6" fill="#ffd43b"/>`;
       s += vT(240, 30, '🎤 记住口诀！', 24, '#ffd43b', 'middle', 900);
       const L = ['先乘除，后加减', '有括号，先括号', '25 遇 4，先抱团'];
-      L.forEach((x, i) => { const k = vSeg(t, 0.08 + i * 0.16, 0.22 + i * 0.16); s += `<g transform="translate(240,${58 + i * 38})"><rect x="-130" y="-16" width="${260 * k}" height="32" rx="10" fill="#fff8e1" stroke="#e08a00" stroke-width="3"/><circle cx="-130" cy="0" r="9" fill="#e08a00"/><circle cx="${-130 + 260 * k}" cy="0" r="9" fill="#e08a00"/><text y="8" text-anchor="middle" style="font-size:20px;font-weight:900;fill:${INK};opacity:${vSeg(t, 0.14 + i * 0.16, 0.24 + i * 0.16)}">${x}</text></g>`; });
-      [[0.56, 70, 80, '#ff6b6b'], [0.64, 410, 90, '#4dabf7'], [0.72, 240, 60, '#ffd43b'], [0.8, 130, 110, '#51cf66'], [0.86, 350, 120, '#cc5de8']].forEach(b => { s += vBurst(b[1], b[2], vLin(t, b[0], b[0] + 0.14), b[3], 16, 52); });
+      L.forEach((x, i) => { const k = vSeg(t, 0.08 + i * 0.16, 0.22 + i * 0.16); s += `<g transform="translate(240,${52 + i * 31})"><rect x="-130" y="-14" width="${260 * k}" height="28" rx="10" fill="#fff8e1" stroke="#e08a00" stroke-width="3"/><circle cx="-130" cy="0" r="9" fill="#e08a00"/><circle cx="${-130 + 260 * k}" cy="0" r="9" fill="#e08a00"/><text y="8" text-anchor="middle" style="font-size:20px;font-weight:900;fill:${INK};opacity:${vSeg(t, 0.14 + i * 0.16, 0.24 + i * 0.16)}">${x}</text></g>`; });
+      [[0.56, 48, 84, '#ff6b6b'], [0.64, 432, 92, '#4dabf7'], [0.72, 56, 150, '#ffd43b'], [0.8, 424, 150, '#51cf66'], [0.86, 40, 40, '#cc5de8']].forEach(b => { s += vBurst(b[1], b[2], vLin(t, b[0], b[0] + 0.14), b[3], 16, 52); });
       const up = vSeg(t, 0.3, 0.5);
       [['＋', '#e5484d', 60], ['－', '#2f9e44', 150], ['×', '#e08a00', 330], ['÷', '#7048e8', 420]].forEach((h, i) => { s += vHero2(h[2], vLerp(300, 190, up), h[0], h[1], { k: 0.6, arm: up > 0.9 ? Math.abs(Math.sin(t * 16 + i)) : 0, bounce: up > 0.9 ? Math.abs(Math.sin(t * 14 + i)) * 6 : 0 }); });
       const jp = Math.abs(Math.sin(t * 18)) * 12 * vSeg(t, 0.5, 0.56);
       s += vGirl(240, 216, { k: 1.2, mood: 'happy', arm: vSeg(t, 0.5, 0.6), bounce: jp });
       s += `<g transform="translate(240,${166 - jp}) scale(${vSeg(t, 0.52, 0.6)})"><path d="M-14 -14 H14 Q14 6 0 8 Q-14 6 -14 -14 Z" fill="#ffd43b" stroke="#e08a00" stroke-width="2"/><rect x="-5" y="8" width="10" height="8" fill="#e08a00"/><rect x="-11" y="16" width="22" height="5" rx="2" fill="#e08a00"/></g>`;
-      s += vT(240, 258, '一点一点来，你一定可以！', 17, '#fff', 'middle', 900).replace('<text', `<text opacity="${vSeg(t, 0.7, 0.78)}"`);
+      s += vT(220, 258, '一点一点来，', 17, '#fff', 'end', 900).replace('<text', `<text opacity="${vSeg(t, 0.7, 0.78)}"`) + vT(260, 258, '你一定可以！', 17, '#fff', 'start', 900).replace('<text', `<text opacity="${vSeg(t, 0.7, 0.78)}"`);
       if (t > 0.6) s += vConfetti(t, 26, vSeg(t, 0.6, 0.68)) ;
       return s;
     }
@@ -3992,7 +4633,7 @@ const VIDEO_SCENES = {
 };
 /* 放好真人配音后，在这里写上文件格式，例如 { m1: 'mp3' }（文件为 audio/m1-1.mp3 … m1-8.mp3）；留空就用浏览器朗读 */
 const VIDEO_CLIPS = { m1: 'wav' };   // Google AI Studio 的 Gemini 语音（Algieba）生成
-const VIDEO_DUR = { m1: [13.6, 17.1, 13.2, 14.3, 14.1, 15.3, 11.9, 13.6] };   // 每幕配音的秒数，画面节奏照这个走
+const VIDEO_DUR = { m1: [8.9, 13.1, 12.9, 10.2, 10.4, 11.0, 12.4, 10.6] };   // 每幕配音的秒数，画面节奏照这个走
 const VIDEO_TITLE = { m1: ['运算小队的奶茶店', '婷菲、收银猫和加减乘除四个小朋友的故事，约 2 分钟，有配音和字幕'] };
 
 /* ---- 播放器 ---- */
@@ -4032,16 +4673,19 @@ function renderVideo(id) {
   const [ttl, sub] = VIDEO_TITLE[id];
   box.innerHTML = `<details class="card videocard"><summary class="lesson-h"><span class="lesson-ico">🎬</span><span class="lesson-tt"><b>动画短片：${ttl}</b><small>${sub}</small></span></summary>
     <div class="vbody"><div class="vstage"></div><div class="vsub" role="status"></div>
-      <div class="vctl"><button class="btn primary vplay">▶ 播放</button><button class="btn vre">↺ 重播</button><label class="vvoice"><input type="checkbox" class="vsound" checked> 🔊 旁白</label><span class="vdots"></span></div>
+      <div class="vctl"><button class="btn primary vplay">▶ 播放</button><button class="btn vre">↺ 重播</button><span class="vdots"></span></div>
+      <input type="range" class="vseek" min="0" max="1000" value="0" aria-label="拖动进度条：想看哪一幕就拖到哪里">
       <p class="vnote"></p></div></details>`;
-  const det = $('details', box), stage = $('.vstage', box), subEl = $('.vsub', box), play = $('.vplay', box), dots = $('.vdots', box), snd = $('.vsound', box), note = $('.vnote', box);
+  const det = $('details', box), stage = $('.vstage', box), subEl = $('.vsub', box), play = $('.vplay', box), dots = $('.vdots', box), seek = $('.vseek', box), snd = { checked: true }, note = $('.vnote', box);   // 配音一律开启，不提供关闭开关
   const N = sc.length, min = lines.map((l, k) => VIDEO_CLIPS[id] && VIDEO_DUR[id] ? VIDEO_DUR[id][k] * 1000 + 400 : Math.max(5200, l.length * 245));   // 没有声音时按阅读速度走
-  let i = 0, t = 0, run = false, last = 0, raf = 0, speaking = false, spoken = false, gen = 0;
-  note.textContent = '旁白可以用上面的开关关掉。没有真人配音文件时，会用浏览器自带的朗读声音；设备没有中文朗读声音就只看字幕。';
+  const tot = [0]; min.forEach((m, k) => tot.push(tot[k] + m));   // 各幕起点（毫秒），用来换算进度条位置
+  let i = 0, t = 0, run = false, last = 0, raf = 0, speaking = false, spoken = false, gen = 0, seeking = false, wasRun = false;
+  note.textContent = '带配音，请把声音打开。拖动进度条可以跳到想看的地方，松手后那一幕从头播放。';
   const render = () => {
     stage.innerHTML = `<svg viewBox="0 0 ${VW} ${VH}" class="vsvg" role="img" aria-label="${ttl}：第 ${i + 1} 幕">${sc[i](Math.min(1, Math.max(0, t)))}</svg>`;
     subEl.textContent = lines[i];
-    dots.innerHTML = lines.map((_, k) => `<i class="${k === i ? 'cur' : k < i ? 'done' : ''}" data-k="${k}" title="第 ${k + 1} 幕"></i>`).join('');
+    dots.innerHTML = '<span class="vtip">点数字，跳到那一幕：</span>' + lines.map((_, k) => `<button type="button" class="vn${k === i ? ' cur' : k < i ? ' seen' : ''}" data-k="${k}" aria-label="跳到第 ${k + 1} 幕"${k === i ? ' aria-current="true"' : ''}>${k + 1}</button>`).join('');
+    if (!seeking) seek.value = Math.round(1000 * (tot[i] + Math.min(1, Math.max(0, t)) * min[i]) / tot[N]);
     play.textContent = run ? '⏸ 暂停' : (i === N - 1 && t >= 1) ? '▶ 再看一遍' : (i || t) ? '▶ 继续' : '▶ 播放';
   };
   const startScene = k => {
@@ -4067,8 +4711,15 @@ function renderVideo(id) {
   const go = () => { if (i === N - 1 && t >= 1) i = 0; startScene(i); run = true; last = performance.now(); cancelAnimationFrame(raf); render(); raf = requestAnimationFrame(loop); };   // 暂停后继续=这一幕重新开始（旁白也从头念）
   play.onclick = () => { if (run) { stop(); render(); } else go(); };
   $('.vre', box).onclick = () => { stop(); i = 0; t = 0; go(); };
-  dots.onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (k === undefined) return; const was = run; stop(); i = +k; t = 0; if (was) go(); else render(); };
-  snd.onchange = () => { if (!snd.checked) { gen++; Voice.stop(); speaking = false; spoken = false; } else if (run) { startScene(i); } };
+  dots.onclick = e => { const bt = e.target.closest && e.target.closest('[data-k]'), k = bt && bt.dataset.k; if (k === undefined) return; const was = run; stop(); i = +k; t = 0; if (was) go(); else render(); };
+  // 拖进度条：边拖边看画面（不出声）；松手后从那一幕开头重新播，画面和配音对得上
+  seek.oninput = () => {
+    if (!seeking) { seeking = true; wasRun = run; stop(); }
+    const x = seek.value / 1000 * tot[N];
+    let k = 0; while (k < N - 1 && x >= tot[k + 1]) k++;
+    i = k; t = Math.min(1, (x - tot[k]) / min[k]); render();
+  };
+  seek.onchange = () => { if (!seeking) return; seeking = false; t = 0; go(); };
   det.addEventListener('toggle', () => { if (!det.open) { stop(); render(); } else if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) go(); });
   if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting && run) { stop(); render(); } })).observe(stage);
   render();
