@@ -538,6 +538,19 @@ html[data-theme="dark"] .vdots .vn.cur{color:#0b1220}
 .numin::-webkit-outer-spin-button,.numin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .numin.bad{border-color:#e8590c;background:#fff3bf;color:#7c3a00}
 .numin:focus{outline:3px solid rgba(var(--k8),.35)}
+/* 动画短片：幕末提问 */
+.vask{display:grid;gap:8px;padding:10px;background:var(--panel);scroll-margin-bottom:10px}
+.vchoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;min-width:0}
+.vask button{min-height:44px;min-width:0;font:inherit;font-weight:700;cursor:pointer}
+.vask .vopt{display:flex;align-items:center;gap:8px;text-align:left;padding:8px 10px;border:2px solid var(--line2);border-radius:12px;background:var(--panel2);color:var(--text)}
+.vask .vopt b{flex:none;text-align:center;width:1.65em;line-height:1.65;border-radius:50%;background:rgba(var(--k8),.16)}
+.vask .vopt>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.vask .vopt:enabled:hover{border-color:var(--cyan)}
+.vask button:focus-visible{outline:3px solid var(--cyan);outline-offset:1px}
+.vask .vopt:disabled{cursor:default;opacity:1}
+.vask .vopt.right{background:#dcfce7;color:#14532d;border-color:#16a34a}
+.vask .vopt.wrong{background:#ffebeb;color:#9f2020;border-color:#e5484d}
+.vask .vnext{grid-column:1/-1;justify-self:center;padding-inline:24px}
 /* ====== 手机端精简：少一点装饰、一次只看一件事 ====== */
 .qpager{position:sticky;bottom:0;display:flex;align-items:center;gap:8px;padding:8px 10px;margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 -4px 14px rgba(0,0,0,.08);z-index:6}
 .qpager[hidden]{display:none}

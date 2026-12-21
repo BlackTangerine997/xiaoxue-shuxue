@@ -235,6 +235,8 @@ const VIDEO_CLIPS = { m1: 'wav' };   // Google AI Studio 的 Gemini 语音（Alg
 const VIDEO_DUR = { m1: [8.9, 13.1, 12.9, 10.2, 10.4, 11.0, 12.4, 10.6] };   // 每幕配音的秒数，画面节奏照这个走
 const VIDEO_TITLE = { m1: ['运算小队的奶茶店', '婷菲、收银猫和加减乘除四个小朋友的故事，约 2 分钟，有配音和字幕'] };
 
+const VIDEO_ASK = {};   // 按模块、从 0 数的幕序号配置幕末提问
+
 /* ---- 播放器 ---- */
 const Voice = (() => {
   let zh = null;
@@ -269,24 +271,25 @@ const Voice = (() => {
 function renderVideo(id) {
   const box = $('#videoBox'); if (!box) return;
   Voice.stop();
-  if (box._stop) box._stop();
+  if (box._stop) { box._stop(); box._stop = null; }
   const sc = VIDEO_SCENES[id], lines = VIDEO_LINES[id];
   if (!sc || !lines) { box.innerHTML = ''; return; }
   const [ttl, sub] = VIDEO_TITLE[id];
   box.innerHTML = `<details class="card videocard"><summary class="lesson-h"><span class="lesson-ico">🎬</span><span class="lesson-tt"><b>动画短片：${ttl}</b><small>${sub}</small></span></summary>
-    <div class="vbody"><div class="vframe"><div class="vstage"></div><div class="vsub" role="status"></div></div>
+    <div class="vbody"><div class="vframe"><div class="vstage"></div><div class="vsub" role="status" aria-live="polite"></div></div>
       <div class="vctl"><button class="btn primary vplay">▶ 播放</button><button class="btn vre">↺ 重播</button><span class="vdots"></span></div>
       <input type="range" class="vseek" min="0" max="1000" value="0" aria-label="拖动进度条：想看哪一幕就拖到哪里">
       <p class="vnote"></p></div></details>`;
   const det = $('details', box), stage = $('.vstage', box), subEl = $('.vsub', box), play = $('.vplay', box), dots = $('.vdots', box), seek = $('.vseek', box), snd = { checked: true }, note = $('.vnote', box);   // 配音一律开启，不提供关闭开关
   const N = sc.length, min = lines.map((l, k) => VIDEO_CLIPS[id] && VIDEO_DUR[id] ? VIDEO_DUR[id][k] * 1000 + 400 : Math.max(5200, l.length * 245));   // 没有声音时按阅读速度走
   const tot = [0]; min.forEach((m, k) => tot.push(tot[k] + m));   // 各幕起点（毫秒），用来换算进度条位置
-  let i = 0, t = 0, run = false, last = 0, raf = 0, speaking = false, spoken = false, gen = 0, seeking = false, wasRun = false;
-  note.textContent = '带配音，请把声音打开。拖动进度条可以跳到想看的地方，松手后那一幕从头播放。';
+  let i = 0, t = 0, run = false, last = 0, raf = 0, speaking = false, gen = 0, seeking = false;
+  let panel = null, advanceTimer;
+  note.textContent = VIDEO_CLIPS[id] ? '带配音和背景音乐，请把声音打开。拖动进度条可以跳到想看的地方，松手后那一幕从头播放。' : '旁白用浏览器朗读（有的设备没有中文声音，就看字幕），带背景音乐。中间有小提问，答错不扣分，慢慢想。拖动进度条可以跳到想看的地方。';
   let dotsFor = -1;
   const render = () => {
     stage.innerHTML = `<svg viewBox="0 0 ${VW} ${VH}" class="vsvg" role="img" aria-label="${ttl}：第 ${i + 1} 幕">${sc[i](Math.min(1, Math.max(0, t)))}</svg>`;
-    subEl.textContent = lines[i];
+    if (subEl.textContent !== lines[i]) subEl.textContent = lines[i];
     if (dotsFor !== i) { dotsFor = i;   // 只在换幕时重建按钮：每帧重建会让手指按下→抬起之间按钮被换掉，点击就丢了
       dots.innerHTML = '<span class="vtip">点数字，跳到那一幕：</span>' + lines.map((_, k) => `<button type="button" class="vn${k === i ? ' cur' : k < i ? ' seen' : ''}" data-k="${k}" aria-label="跳到第 ${k + 1} 幕"${k === i ? ' aria-current="true"' : ''}>${k + 1}</button>`).join('');
     }
@@ -294,38 +297,133 @@ function renderVideo(id) {
     play.textContent = run ? '⏸ 暂停' : (i === N - 1 && t >= 1) ? '▶ 再看一遍' : (i || t) ? '▶ 继续' : '▶ 播放';
   };
   const startScene = k => {
-    i = k; t = 0; gen++; spoken = false; speaking = false;
+    i = k; t = 0; gen++; speaking = false;
     const g = gen;
-    if (snd.checked) { Voice.stop(); speaking = true; Voice.clip(id, i, lines[i], () => { if (g === gen) { speaking = false; spoken = true; } }); }
+    if (snd.checked) {
+      Voice.stop(); speaking = true; BGM.duck(0.42);
+      Voice.clip(id, i, lines[i], () => { if (g === gen) { speaking = false; BGM.duck(0.9); } });
+    }
   };
-  const stop = () => { run = false; cancelAnimationFrame(raf); gen++; Voice.stop(); speaking = false; };
-  box._stop = stop;
+  const clearAsk = () => {
+    if (!panel) return;
+    clearTimeout(advanceTimer);
+    panel.onclick = null;
+    panel.remove();
+    panel = null;
+  };
+  const stop = (fadeMs) => {
+    run = false; seeking = false; cancelAnimationFrame(raf); gen++;
+    clearAsk(); Voice.stop(); speaking = false; BGM.stop(fadeMs);
+  };
+  // 提问仍属于本次播放，保留暂停和跳幕语义，但不再请求动画帧。
+  const ask = data => {
+    BGM.duck(0);
+    subEl.textContent = data.q;
+    const group = document.createElement('div');
+    panel = group;
+    group.className = 'vask';
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', data.q);
+    const list = document.createElement('div');
+    list.className = 'vchoices';
+    group.append(list);
+    const choices = data.opts.map((html, n) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'vopt';
+      b.innerHTML = `<b>${'ABCD'[n]}</b><span>${html}</span>`;
+      list.append(b);
+      return b;
+    });
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'btn primary vnext';
+    more.textContent = '继续 ▶';
+    const focusChoice = btn => {
+      btn.focus({ preventScroll: true });
+      group.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    };
+    let errors = 0, lastWhy = '';
+    const advance = () => {
+      if (panel !== group) return;
+      const focused = group.contains(document.activeElement);
+      clearAsk();
+      if (i + 1 < N) { startScene(i + 1); last = performance.now(); raf = requestAnimationFrame(loop); }
+      else stop();
+      render();
+      if (focused) play.focus({ preventScroll: true });
+    };
+    group.onclick = e => {
+      const b = e.target.closest('button');
+      if (!b || b.disabled) return;
+      if (b === more) return advance();
+      const answer = choices[data.ans], correct = b === answer;
+      if (!correct) {
+        b.classList.add('wrong'); b.append('✗'); b.disabled = true;
+        const why = (data.wrongBy && data.wrongBy[choices.indexOf(b)]) || data.wrong[errors % data.wrong.length];   // 优先按“选了哪一项”给针对性的话
+        errors++; lastWhy = why; subEl.textContent = why;
+        if (errors < 2) {
+          focusChoice(choices.find(btn => !btn.disabled));
+          return;
+        }
+      }
+      answer.classList.add('right'); answer.append('✓');
+      choices.forEach(btn => { btn.disabled = true; });
+      subEl.textContent = correct ? data.right : `${lastWhy} ${data.hint}`;   // 连错两次：先说为什么不对，再亮出正确答案
+      group.append(more);
+      focusChoice(more);
+      if (correct) advanceTimer = setTimeout(advance, 2500);
+    };
+    subEl.after(group);
+    focusChoice(choices[0]);
+  };
   const loop = now => {
     if (!run) return;
     if (!stage.isConnected) { stop(); return; }
     t += Math.max(0, now - last) / min[i]; last = now;
     // 有旁白时，画面等旁白念完再进入下一幕
-    const wait = speaking && !spoken;
     if (t >= 1) {
-      if (wait) t = 0.999;
+      const question = VIDEO_ASK[id]?.[i];
+      if (speaking) t = 0.999;
+      else if (question) { t = 1; render(); ask(question); return; }
       else if (i < N - 1) startScene(i + 1);
-      else { t = 1; run = false; }
+      else { t = 1; stop(); }
     }
     render(); if (run) raf = requestAnimationFrame(loop);
   };
-  const go = () => { if (i === N - 1 && t >= 1) i = 0; startScene(i); run = true; last = performance.now(); cancelAnimationFrame(raf); render(); raf = requestAnimationFrame(loop); };   // 暂停后继续=这一幕重新开始（旁白也从头念）
+  const go = () => {   // 暂停后继续=这一幕重新开始（旁白也从头念）
+    if (!det.isConnected || !det.open || document.hidden) return;
+    if (i === N - 1 && t >= 1) i = 0;
+    BGM.start(); startScene(i); run = true; last = performance.now();
+    cancelAnimationFrame(raf); render(); raf = requestAnimationFrame(loop);
+  };
   play.onclick = () => { if (run) { stop(); render(); } else go(); };
   $('.vre', box).onclick = () => { stop(); i = 0; t = 0; go(); };
   dots.onclick = e => { const bt = e.target.closest && e.target.closest('[data-k]'); if (!bt) return; const k = bt.dataset.k; const was = run; stop(); i = +k; t = 0; if (was) go(); else render(); };
   // 拖进度条：边拖边看画面（不出声）；松手后从那一幕开头重新播，画面和配音对得上
   seek.oninput = () => {
-    if (!seeking) { seeking = true; wasRun = run; stop(); }
+    if (!seeking) { stop(0); seeking = true; }
     const x = seek.value / 1000 * tot[N];
     let k = 0; while (k < N - 1 && x >= tot[k + 1]) k++;
     i = k; t = Math.min(1, (x - tot[k]) / min[k]); render();
   };
   seek.onchange = () => { if (!seeking) return; seeking = false; t = 0; go(); };
-  det.addEventListener('toggle', () => { if (!det.open) { stop(); render(); } else if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) go(); });
-  if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting && run) { stop(); render(); } })).observe(stage);
+  const leave = () => { stop(0); render(); };
+  const visibility = () => { if (document.hidden) leave(); };
+  document.addEventListener('visibilitychange', visibility);
+  window.addEventListener('pagehide', leave);
+  det.ontoggle = () => { if (!det.open) leave(); else if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) go(); };
+  // 手机上滚到选项时画面可能已经移出屏幕，整块离开才停止。
+  const observer = 'IntersectionObserver' in window && new IntersectionObserver(es => {
+    if (!es[es.length - 1].isIntersecting && (run || seeking)) leave();
+  });
+  if (observer) observer.observe($('.vframe', box));
+  box._stop = () => {
+    stop(0);
+    det.ontoggle = null;
+    if (observer) observer.disconnect();
+    document.removeEventListener('visibilitychange', visibility);
+    window.removeEventListener('pagehide', leave);
+  };
   render();
 }
