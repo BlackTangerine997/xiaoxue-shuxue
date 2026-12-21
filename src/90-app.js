@@ -117,10 +117,10 @@ function selectModule(id) {
   $('#rules').innerHTML = m.rules;
   $('aside.side').prepend($('#sideBox')); // 先放回右栏，避免重建实验时被一起清掉
   labActs = m.lab.build($('#labStack'), $('#labSide')) || {};
-  {   // 原理动画：已迁移到 2.0 的用新引擎，没迁移的先用旧版；m7 的三角形内角和还是旧版
+  {   // 原理动画 2.0（章节 + 先猜再看 + 可拖动）；还没迁移的模块才用旧版
     const fresh = window.ANIM2 && ANIM2.cards ? ANIM2.cards(id) : [];
-    const legacy = !fresh.length || id === 'm7' ? (window.mkAnimCards ? mkAnimCards(id) : []) : [];
-    const cards = !fresh.length ? legacy : id === 'm7' ? [legacy[0], ...fresh].filter(Boolean) : fresh;
+    const cards = fresh.length ? fresh : (window.mkAnimCards ? mkAnimCards(id) : []);
+    if (id === 'm7') cards.sort((a, b) => (a.querySelector('.aplayer')?.dataset.anim === 'm7-triangle-angles' ? -1 : 0) - (b.querySelector('.aplayer')?.dataset.anim === 'm7-triangle-angles' ? -1 : 0));
     cards.forEach(c => $('#labStack').append(c));
   }
   foldLab();
@@ -134,7 +134,7 @@ function selectModule(id) {
 /* 给本模块页里的每张卡片分配不同的色相：相邻两张差 53°，一眼能分开 */
 function paintCards(id) {
   const base = HUE[id] || 210, list = [$('#modHead'), ...$$('#videoBox .videocard'), $('#lesson'), ...$$('#labStack > .card, #labStack > details'), $('#sideBox'), $('#principle'), $('#v-lab .gotoq')].filter(Boolean);
-  list.forEach((el, i) => { el.classList.add('pc'); el.style.setProperty('--ch', (base + i * 53) % 360); });
+  [...new Set(list.filter(Boolean))].forEach((el, i) => { el.classList.add('pc'); el.style.setProperty('--ch', (base + i * 53) % 360); });
 }
 /* 窄屏时把调节面板放到第一个实验卡片正下方，图和滑块挨在一起 */
 const NARROW = matchMedia('(max-width:1060px)');

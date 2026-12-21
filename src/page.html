@@ -512,7 +512,7 @@ html[data-theme="dark"] .mod.exam .mn,html[data-theme="dark"] .mod.exam .mg,html
 .vctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .vvoice{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:4px;cursor:pointer}
 .vdots{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:auto}.vtip{font-size:13px;color:var(--muted);margin-right:2px}
-.vdots .vn{width:36px;height:36px;min-width:36px;min-height:36px;border-radius:50%;border:2px solid var(--line2);background:var(--panel);color:var(--muted);font:800 15px/1 inherit;cursor:pointer;padding:0}.vdots .vn:hover{border-color:var(--cyan);color:var(--text)}
+.vdots .vn{width:36px;height:36px;min-width:36px;min-height:36px;border-radius:50%;border:2px solid var(--line2);background:var(--panel);color:var(--muted);font-family:inherit;font-size:15px;font-weight:800;line-height:1;cursor:pointer;padding:0}.vdots .vn:hover{border-color:var(--cyan);color:var(--text)}
 .vdots .vn.seen{background:rgba(var(--k8),.18);border-color:var(--cyan);color:var(--text)}.vseek{margin:10px 0 2px}.vdots .vn.cur{background:var(--cyan);border-color:var(--cyan);color:#fff;box-shadow:0 0 0 3px rgba(var(--k8),.25)}
 .vnote{margin:8px 2px 0;font-size:12.5px;color:var(--muted)}
 /* ===== 原理动画 2.0（带章节、猜一猜、可拖动手柄） ===== */
@@ -520,6 +520,7 @@ html[data-theme="dark"] .mod.exam .mn,html[data-theme="dark"] .mod.exam .mg,html
 .anim2 .avars,.anim2 .achap,.anim2 .aspeed,.anim2 .achoices{margin:0}
 .anim2 .astep{border-radius:999px;font-size:13px;padding:4px 12px;min-height:36px}
 .anim2 .astep.on{background:var(--mc,var(--cyan));border-color:var(--mc,var(--cyan));color:#fff}
+html[data-theme="dark"] .anim2 .astep.on,html[data-theme="dark"] .vdots .vn.cur{color:#0b1220}
 .anim2 .astep.done{padding:4px 12px;text-align:left}      /* 盖掉全局 .done 的大内边距 */
 .anim2 .astep.done:not(.on){border-color:var(--cyan)}
 .anim2 .astage{border-radius:14px;overflow:hidden;background:var(--panel)}

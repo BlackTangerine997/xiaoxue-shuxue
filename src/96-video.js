@@ -241,17 +241,20 @@ const Voice = (() => {
   const pick = () => { const vs = speechSynthesis.getVoices(); zh = vs.find(v => /zh[-_]CN/i.test(v.lang) && /xiaoxiao|huihui|yaoyao|xiaoyi|ting|mei|female/i.test(v.name)) || vs.find(v => /zh[-_]CN/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null; };
   const ok = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
   if (ok) { pick(); speechSynthesis.addEventListener('voiceschanged', pick); }
-  let clip = null;
+  let clip = null, epoch = 0;   // epoch：每次 stop() 加 1，让还没回来的旧请求（播放失败回调、加载中的音频）全部作废
   /* 优先播放 audio/ 文件夹里的真人配音（例如在 Google AI Studio 里用 Night Narrator 3 生成的），没有或放不出来就退回浏览器朗读 */
     const playClip = (id, k, text, onend) => {
     const exts = VIDEO_CLIPS[id] ? [VIDEO_CLIPS[id]] : [];
-    let n = 0, done = false;
-    const fin = () => { if (!done) { done = true; onend && onend(); } };
+    let n = 0, done = false; const ep = epoch;
+    const fin = () => { if (!done && ep === epoch) { done = true; onend && onend(); } };
+    const tts = () => { if (ep !== epoch) return; if (!Voice.tts(text, fin)) fin(); };   // 没有中文朗读声音时也要放行，不能卡在这一幕
     const tryNext = () => {
-      if (n >= exts.length) { if (!ok || !zh) return fin(); return Voice.tts(text, fin); }
-      const a = new Audio(`audio/${id}-${k + 1}.${exts[n++]}`); clip = a;
-      a.onended = fin; a.onerror = tryNext;
-      const pr = a.play(); if (pr && pr.catch) pr.catch(e => { if (e && e.name === 'NotAllowedError') { Voice.tts(text, fin); } else tryNext(); });
+      if (ep !== epoch) return;
+      if (n >= exts.length) return tts();
+      const a = new Audio(`audio/${id}-${k + 1}.${exts[n++]}`); clip = a; let failed = false;
+      const fail = e => { if (failed || ep !== epoch) return; failed = true; if (e && e.name === 'NotAllowedError') tts(); else tryNext(); };   // 同一份音频的 error 事件和 play() 拒绝只处理一次
+      a.onended = fin; a.onerror = () => fail();
+      const pr = a.play(); if (pr && pr.catch) pr.catch(fail);
     };
     tryNext();
   };
@@ -259,7 +262,7 @@ const Voice = (() => {
     clip: playClip,
     tts(text, onend) { if (!ok || !zh) return false; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = zh; u.lang = zh.lang; u.rate = 1.02; u.pitch = 1.15; u.onend = onend; u.onerror = onend; speechSynthesis.speak(u); return true; },
     available: () => ok && !!zh,
-    stop() { if (ok) speechSynthesis.cancel(); if (clip) { clip.onended = clip.onerror = null; clip.pause(); clip = null; } }
+    stop() { epoch++; if (ok) speechSynthesis.cancel(); if (clip) { clip.onended = clip.onerror = null; clip.pause(); clip = null; } }
   };
 })();
 
@@ -280,10 +283,13 @@ function renderVideo(id) {
   const tot = [0]; min.forEach((m, k) => tot.push(tot[k] + m));   // 各幕起点（毫秒），用来换算进度条位置
   let i = 0, t = 0, run = false, last = 0, raf = 0, speaking = false, spoken = false, gen = 0, seeking = false, wasRun = false;
   note.textContent = '带配音，请把声音打开。拖动进度条可以跳到想看的地方，松手后那一幕从头播放。';
+  let dotsFor = -1;
   const render = () => {
     stage.innerHTML = `<svg viewBox="0 0 ${VW} ${VH}" class="vsvg" role="img" aria-label="${ttl}：第 ${i + 1} 幕">${sc[i](Math.min(1, Math.max(0, t)))}</svg>`;
     subEl.textContent = lines[i];
-    dots.innerHTML = '<span class="vtip">点数字，跳到那一幕：</span>' + lines.map((_, k) => `<button type="button" class="vn${k === i ? ' cur' : k < i ? ' seen' : ''}" data-k="${k}" aria-label="跳到第 ${k + 1} 幕"${k === i ? ' aria-current="true"' : ''}>${k + 1}</button>`).join('');
+    if (dotsFor !== i) { dotsFor = i;   // 只在换幕时重建按钮：每帧重建会让手指按下→抬起之间按钮被换掉，点击就丢了
+      dots.innerHTML = '<span class="vtip">点数字，跳到那一幕：</span>' + lines.map((_, k) => `<button type="button" class="vn${k === i ? ' cur' : k < i ? ' seen' : ''}" data-k="${k}" aria-label="跳到第 ${k + 1} 幕"${k === i ? ' aria-current="true"' : ''}>${k + 1}</button>`).join('');
+    }
     if (!seeking) seek.value = Math.round(1000 * (tot[i] + Math.min(1, Math.max(0, t)) * min[i]) / tot[N]);
     play.textContent = run ? '⏸ 暂停' : (i === N - 1 && t >= 1) ? '▶ 再看一遍' : (i || t) ? '▶ 继续' : '▶ 播放';
   };
@@ -310,7 +316,7 @@ function renderVideo(id) {
   const go = () => { if (i === N - 1 && t >= 1) i = 0; startScene(i); run = true; last = performance.now(); cancelAnimationFrame(raf); render(); raf = requestAnimationFrame(loop); };   // 暂停后继续=这一幕重新开始（旁白也从头念）
   play.onclick = () => { if (run) { stop(); render(); } else go(); };
   $('.vre', box).onclick = () => { stop(); i = 0; t = 0; go(); };
-  dots.onclick = e => { const bt = e.target.closest && e.target.closest('[data-k]'), k = bt && bt.dataset.k; if (k === undefined) return; const was = run; stop(); i = +k; t = 0; if (was) go(); else render(); };
+  dots.onclick = e => { const bt = e.target.closest && e.target.closest('[data-k]'); if (!bt) return; const k = bt.dataset.k; const was = run; stop(); i = +k; t = 0; if (was) go(); else render(); };
   // 拖进度条：边拖边看画面（不出声）；松手后从那一幕开头重新播，画面和配音对得上
   seek.oninput = () => {
     if (!seeking) { seeking = true; wasRun = run; stop(); }
