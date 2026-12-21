@@ -115,16 +115,8 @@ function selectModule(id) {
   $('#bNext').onclick = () => selectModule(MODS[idx + 1].id);
   buildLesson(m);
   $('#rules').innerHTML = m.rules;
-  $('aside.side').prepend($('#sideBox')); // 先放回右栏，避免重建实验时被一起清掉
   labActs = m.lab.build($('#labStack'), $('#labSide')) || {};
-  {   // 原理动画 2.0（章节 + 先猜再看 + 可拖动）；还没迁移的模块才用旧版
-    const fresh = window.ANIM2 && ANIM2.cards ? ANIM2.cards(id) : [];
-    const cards = fresh.length ? fresh : (window.mkAnimCards ? mkAnimCards(id) : []);
-    if (id === 'm7') cards.sort((a, b) => (a.querySelector('.aplayer')?.dataset.anim === 'm7-triangle-angles' ? -1 : 0) - (b.querySelector('.aplayer')?.dataset.anim === 'm7-triangle-angles' ? -1 : 0));
-    cards.forEach(c => $('#labStack').append(c));
-  }
   foldLab();
-  placeSide();
   $('#principle').open = false; $('#lesson').open = false;   // 切到哪个模块都先收起，想看再点开
   $('#bGoQ').textContent = `去做「${SHORT[id]}」闯关题 →`;
   renderMap();   // 实验卡数量校正后再统一刷新，地图和清单保持一致
@@ -133,15 +125,68 @@ function selectModule(id) {
 }
 /* 给本模块页里的每张卡片分配不同的色相：相邻两张差 53°，一眼能分开 */
 function paintCards(id) {
-  const base = HUE[id] || 210, list = [$('#modHead'), ...$$('#videoBox .videocard'), $('#lesson'), ...$$('#labStack > .card, #labStack > details'), $('#sideBox'), $('#principle'), $('#v-lab .gotoq')].filter(Boolean);
+  const base = HUE[id] || 210, list = [$('#modHead'), $('#lesson'), ...$$('#videoBox .videocard'), ...$$('#labStack > .card, #labStack > details'), $('#principle'), $('#v-lab .gotoq')].filter(Boolean);
   [...new Set(list.filter(Boolean))].forEach((el, i) => { el.classList.add('pc'); el.style.setProperty('--ch', (base + i * 53) % 360); });
 }
-/* 窄屏时把调节面板放到第一个实验卡片正下方，图和滑块挨在一起 */
 const NARROW = matchMedia('(max-width:1060px)');
-function placeSide() {
-  const side = $('#sideBox'), first = $('#labStack > .card');
-  if (NARROW.matches && first) first.after(side); else $('aside.side').prepend(side);
+/* 调节面板不再单独成一块：按模块把它拆开，放进各自的实验卡里（卡片一打开，数字框就在眼前） */
+const PANEL_MAP = { m1: [0], m2: [0, 1], m3: [0], m4: [0, 0], m5: [0, 1], m6: [0, 1], m7: [0], m8: [0], m9: [0, 1] };
+function dockPanels() {
+  const side = $('#labSide'), bodies = $$('#labStack > details.foldcard > .labbody'); if (!side || !bodies.length) return;
+  const map = PANEL_MAP[curMod] || [0], groups = [];
+  [...side.children].forEach(el => {
+    if (el.classList.contains('sep')) { el.remove(); return; }
+    if (el.classList.contains('card-h') || !groups.length) groups.push([]);
+    groups[groups.length - 1].push(el);
+  });
+  const panels = new Map();
+  groups.forEach((g, gi) => {
+    const ci = Math.min(map[Math.min(gi, map.length - 1)], bodies.length - 1), body = bodies[ci];
+    let pn = panels.get(ci);
+    if (!pn) {
+      pn = document.createElement('div'); pn.className = 'labpanel'; pn.innerHTML = '<div class="lp-t">🎛 在这里改数字、点按钮，下面的图就跟着变</div>';
+      const sub = body.querySelector('.sub2'); if (sub) sub.after(pn); else body.prepend(pn);
+      panels.set(ci, pn);
+    }
+    g.forEach(el => pn.append(el));
+  });
+  numify($('#labStack'));
+  if (!dockPanels.mo) { dockPanels.mo = new MutationObserver(() => numify($('#labStack'))); dockPanels.mo.observe($('#labStack'), { childList: true, subtree: true }); }
 }
+/* 数字输入框：左右各一个 − ＋ 按钮，直接输入也行；输入到一半不合法时先不刷新，输完（回车/点别处）再自动改成最近的合法数 */
+function numify(root) {
+  $$('input.numin:not([data-nf])', root).forEach(inp => {
+    inp.dataset.nf = '1'; inp._last = inp.value;
+    const box = document.createElement('span'); box.className = 'numbox';
+    const mk = (t, d) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'nb'; b.textContent = t; b.dataset.d = d; b.setAttribute('aria-label', d > 0 ? '加一点' : '减一点'); return b; };
+    inp.before(box); box.append(mk('−', -1), inp, mk('＋', 1));
+    if (+inp.min < 0) inp.removeAttribute('inputmode'); else inp.setAttribute('inputmode', +inp.step && +inp.step % 1 ? 'decimal' : 'numeric');
+  });
+}
+const decOf = x => (String(x).split('.')[1] || '').length;
+function snapNum(inp, n) {
+  const st = +inp.step || 1, mn = +inp.min, mx = +inp.max;
+  const v = Math.min(mx, Math.max(mn, Math.round((n - mn) / st) * st + mn));
+  return +v.toFixed(Math.max(decOf(inp.step || 1), decOf(inp.min)));
+}
+document.addEventListener('input', e => {
+  const el = e.target; if (!el.classList || !el.classList.contains('numin')) return;
+  const n = +el.value, st = +el.step || 1, mn = +el.min, mx = +el.max, q = (n - mn) / st;
+  const ok = el.value.trim() !== '' && isFinite(n) && n >= mn && n <= mx && Math.abs(q - Math.round(q)) < 1e-6;
+  el.classList.toggle('bad', !ok);
+  if (ok) el._last = el.value; else { e.stopImmediatePropagation(); }
+}, true);
+document.addEventListener('change', e => {
+  const el = e.target; if (!el.classList || !el.classList.contains('numin')) return;
+  const n = +el.value, v = el.value.trim() === '' || !isFinite(n) ? (el._last ?? el.min) : snapNum(el, n);
+  if (String(v) !== el.value || el.classList.contains('bad')) { el.value = v; el.classList.remove('bad'); el.dispatchEvent(new Event('input', { bubbles: true })); }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.numbox .nb'); if (!b) return;
+  const inp = b.parentNode.querySelector('input'), st = +inp.step || 1;
+  inp.value = snapNum(inp, (+inp.value || +inp.min) + st * +b.dataset.d); inp.classList.remove('bad');
+  inp.dispatchEvent(new Event('input', { bubbles: true }));
+});
 /* 把每个实验卡片做成可折叠的：电脑上默认全开，手机上默认全收起 */
 function foldLab() {
   const narrow = NARROW.matches, owner = curMod;
@@ -155,16 +200,14 @@ function foldLab() {
     d.addEventListener('toggle', () => {
       if (d._skip) { d._skip = false; return; }   // 点“试一试”一键全开时不算“逐张看过”
       if (!d.open || !d.isConnected || curMod !== owner) return;   // 旧模块残留的事件直接忽略
-      if (ci === 0 && NARROW.matches) $('#sideBox').open = true;   // 只有挨着调节面板的第一张卡才联动
       const L = LK(owner); if (!L.l.includes(ci)) { L.l.push(ci); saveLearn(); renderMap(); }   // 记下这张实验卡看过了
     });
   });
   const cards = $$('#labStack > details.foldcard').length;
   { const L = LK(owner); L.n = cards; L.l = L.l.filter(x => x < cards); saveLearn(); }
-  $('#sideBox').open = false;
+  dockPanels();
 }
-const openLab = () => $$('#labStack details.foldcard, #sideBox').forEach(d => { if (!d.open) { d._skip = true; d.open = true; } });
-NARROW.addEventListener('change', placeSide);
+const openLab = () => $$('#labStack details.foldcard').forEach(d => { if (!d.open) { d._skip = true; d.open = true; } });
 function buildLesson(m) {
   $('#lessonTitle').textContent = '课程讲解：' + m.name;
   $('#lessonSub').innerHTML = `${m.lesson.length} 个小节 · 每节先看生活例子，再学知识点<span class="lesson-more">　看不懂实验时先点开这里，带 ▶ 的按钮能一键到下面的实验里试一试</span>`;

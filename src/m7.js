@@ -53,12 +53,12 @@ MODS.push({
   lab: {
     build(stack, side) {
       stack.innerHTML = `<div class="card labcard"><h3>面积转化器</h3><p class="sub2" id="m7Hint"></p><div id="m7Stage"></div><div class="eqn" id="m7Eq"></div></div>`;
-      const sl = (id, lab, min, max, v, st = 1) => `<div class="ctl" id="w${id}"><label class="ctl-h" for="${id}"><span>${lab}</span><b id="o${id}"></b></label><input type="range" id="${id}" min="${min}" max="${max}" step="${st}" value="${v}"></div>`;
+      const sl = (id, lab, min, max, v, st = 1) => `<div class="ctl" id="w${id}"><label class="ctl-h" for="${id}"><span>${lab}</span><b id="o${id}"></b></label><input type="number" class="numin" id="${id}" min="${min}" max="${max}" step="${st}" value="${v}"></div>`;
       side.innerHTML = `<div class="card-h"><h3>选择图形</h3></div>
         <div class="seg" id="m7Shape"><button class="btn" data-s="para">平行四边形</button><button class="btn" data-s="tri">三角形</button><button class="btn" data-s="trap">梯形</button><button class="btn" data-s="circle">圆</button></div>
         ${sl('m7a', '底 a（下底）', 3, 10, 8)}${sl('m7b', '上底 b', 2, 8, 4)}${sl('m7h', '高 h', 2, 8, 5)}${sl('m7r', '半径 r', 2, 6, 4)}
         <div class="seg" id="m7N"><span class="note" style="margin:0 6px 0 0">切成</span><button class="btn" data-n="8">8 份</button><button class="btn" data-n="16">16 份</button><button class="btn" data-n="32">32 份</button></div>
-        <div class="sep"></div>${sl('m7t', '转化进度', 0, 100, 0)}
+        <div class="sep"></div>${sl('m7t', '转化进度（0～100）', 0, 100, 0)}
         <div class="row"><button class="btn primary" id="m7Play">▶ 播放转化过程</button></div>`;
       let shape = 'para', n = 16, anim = null;
       const V = id => +$('#' + id).value;
@@ -81,17 +81,17 @@ MODS.push({
             g += poly([[s, 0], [a, 0], [a + s, h], [s, h]].map(S), 'f1') + (t > 0 ? poly([[0, 0], [s, 0], [s, h]].map(S), 'dash') : '') + poly(tri.map(S), 'f2') + ln(...S([s, 0]), ...S([s, h]), 'dash');
             g += dim(...S([s, 0]), ...S([a + s, 0]), `底 ${a}`, 18) + dim(...S([a + s, 0]), ...S([a + s, h]), `高 ${h}`, 16);
             eq = `平行四边形面积 = 底 × 高 = ${a} × ${h} = <b class="c1">${a * h}</b><small>${t < 1 ? '把橙色三角形沿着底平移过去……' : '拼成了长方形：长 = 原来的底，宽 = 原来的高，面积没有变'}</small>`;
-            hint = '沿着高剪下橙色三角形，向右平移，就拼成一个长方形。拖动“转化进度”或点“▶ 播放转化过程”看看。';
+            hint = '沿着高剪下橙色三角形，向右平移，就拼成一个长方形。改“转化进度”的数字或点“▶ 播放转化过程”看看。';
           } else if (shape === 'tri') {
             const p = a * .35, T = [[0, 0], [a, 0], [p, h]], M = [(a + p) / 2, h / 2], cp = T.map(q => rot(q, M, PI * t));
             g += poly(T.map(S), 'f1') + poly(cp.map(S), 'f2') + ln(...S([p, 0]), ...S([p, h]), 'dash') + dim(...S([0, 0]), ...S([a, 0]), `底 ${a}`, 18) + tx(S([p, h / 2])[0] + 6, S([p, h / 2])[1], `高 ${h}`, 't sm', 'start');
             eq = `三角形面积 = 底 × 高 ÷ 2 = ${a} × ${h} ÷ 2 = <b class="c1">${fmt(a * h / 2, 1)}</b><small>${t < 1 ? '再拿一个一模一样的三角形，绕着一条边的中点旋转……' : `两个三角形拼成平行四边形（${a} × ${h} = ${a * h}），一个三角形是它的一半`}</small>`;
-            hint = '复制一个一样的三角形（橙色），旋转 180° 拼上去，就得到平行四边形。拖动“转化进度”或点“▶ 播放转化过程”看看。';
+            hint = '复制一个一样的三角形（橙色），旋转 180° 拼上去，就得到平行四边形。改“转化进度”的数字或点“▶ 播放转化过程”看看。';
           } else {
             const q = (a - b) / 2, T = [[0, 0], [a, 0], [q + b, h], [q, h]], M = [(a + q + b) / 2, h / 2], cp = T.map(z => rot(z, M, PI * t));
             g += poly(T.map(S), 'f1') + poly(cp.map(S), 'f2') + dim(...S([0, 0]), ...S([a, 0]), `下底 ${a}`, 18) + dim(...S([q, h]), ...S([q + b, h]), `上底 ${b}`, -14) + ln(...S([q, 0]), ...S([q, h]), 'dash') + tx(S([q, h / 2])[0] - 6, S([q, h / 2])[1], `高 ${h}`, 't sm', 'end');
             eq = `梯形面积 = (上底 + 下底) × 高 ÷ 2 = (${b} + ${a}) × ${h} ÷ 2 = <b class="c1">${fmt((a + b) * h / 2, 1)}</b><small>${t < 1 ? '复制一个一样的梯形，旋转后拼上去……' : `拼成的平行四边形底 = ${a} + ${b} = ${a + b}，面积 ${(a + b) * h}，梯形是它的一半`}</small>`;
-            hint = '复制一个一样的梯形（橙色），旋转 180° 拼上去，底变成“上底 + 下底”。拖动“转化进度”或点“▶ 播放转化过程”看看。';
+            hint = '复制一个一样的梯形（橙色），旋转 180° 拼上去，底变成“上底 + 下底”。改“转化进度”的数字或点“▶ 播放转化过程”看看。';
           }
         } else {
           const u = Math.min(24, 360 / (PI * r)), R = r * u, cx0 = 220, cy0 = 150, al = TAU / n, s = TAU * R / n, X0 = cx0 - PI * R / 2 - s / 4, Yt = cy0 - R / 2;
@@ -105,7 +105,7 @@ MODS.push({
           if (t > .95) g += dim(X0 + s / 4, Yt + R, X0 + s / 4 + PI * R, Yt + R, `长 ≈ πr = ${fmt(3.14 * r, 2)}`, 18) + tx(X0 - 8, Yt + R / 2 + 5, `宽 = r = ${r}`, 't sm', 'end');
           else if (t < .05) g += ln(cx0, cy0, cx0 + R, cy0, 'lnr') + tx(cx0 + R / 2, cy0 - 8, `r = ${r}`, 't sm co');
           eq = `圆的面积 = πr² = 3.14 × ${r}² = 3.14 × ${r * r} = <b class="c1">${fmt(3.14 * r * r, 2)}</b><small>${t < 1 ? `把圆平均分成 ${n} 个小扇形，交错拼起来……` : `拼成近似的长方形：长 = 周长的一半 = πr，宽 = r，所以 S = πr × r = πr²。份数越多，越像长方形。`}</small>`;
-          hint = '青色是上半圆，橙色是下半圆。拖动“转化进度”或点“播放”，看扇形怎样拼成长方形。';
+          hint = '青色是上半圆，橙色是下半圆。改“转化进度”的数字或点“播放”，看扇形怎样拼成长方形。';
         }
         $('#m7Stage').innerHTML = sv(440, 316, g, '面积转化', 'qsvg labsvg');
         $('#m7Eq').innerHTML = eq; $('#m7Hint').textContent = hint;
@@ -115,7 +115,7 @@ MODS.push({
         if (anim) return stop();
         const t0 = performance.now(), from = V('m7t') >= 100 ? 0 : V('m7t');
         $('#m7Play').textContent = '⏸ 暂停';
-        const stepA = now => { if (!$('#m7Stage')) return; const v = Math.min(100, from + (now - t0) / 22); $('#m7t').value = v; draw(); if (v < 100) anim = requestAnimationFrame(stepA); else stop(); };
+        const stepA = now => { if (!$('#m7Stage')) return; const v = Math.min(100, from + (now - t0) / 22); $('#m7t').value = Math.round(v); draw(); if (v < 100) anim = requestAnimationFrame(stepA); else stop(); };
         anim = requestAnimationFrame(stepA);
       };
       $$('#m7Shape .btn').forEach(b => b.addEventListener('click', () => { stop(); shape = b.dataset.s; $('#m7t').value = 0; draw(); }));

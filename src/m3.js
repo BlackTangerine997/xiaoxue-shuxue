@@ -59,9 +59,9 @@ MODS.push({
       const ctl = () => {
         clearInterval(timer);
         $$('#m3Mode .btn').forEach(x => x.classList.toggle('on', x.dataset.m === mode));
-        $('#m3Ctl').innerHTML = mode === 'mult' ? `<div class="ctl"><label class="ctl-h" for="m3a"><span>第一个数（青色）</span><b id="m3oa"></b></label><input type="range" id="m3a" min="2" max="15" value="${a}"></div>
-            <div class="ctl"><label class="ctl-h" for="m3b"><span>第二个数（橙色，0 = 不用）</span><b id="m3ob"></b></label><input type="range" id="m3b" min="0" max="15" value="${b}"></div><p class="note">两种颜色都有的格子（金色）就是公倍数，第一个金色格子是最小公倍数。</p>`
-          : mode === 'factor' ? `<div class="ctl"><label class="ctl-h" for="m3n"><span>要找因数的数</span><b id="m3on"></b></label><input type="range" id="m3n" min="1" max="100" value="${n}"></div><p class="note">也可以直接点百数表里的格子。因数是成对出现的。</p>`
+        $('#m3Ctl').innerHTML = mode === 'mult' ? `<div class="ctl"><label class="ctl-h" for="m3a"><span>第一个数（青色）</span><b id="m3oa"></b></label><input type="number" class="numin" id="m3a" min="2" max="15" value="${a}"></div>
+            <div class="ctl"><label class="ctl-h" for="m3b"><span>第二个数（橙色，0 = 不用）</span><b id="m3ob"></b></label><input type="number" class="numin" id="m3b" min="0" max="15" value="${b}"></div><p class="note">两种颜色都有的格子（金色）就是公倍数，第一个金色格子是最小公倍数。</p>`
+          : mode === 'factor' ? `<div class="ctl"><label class="ctl-h" for="m3n"><span>要找因数的数</span><b id="m3on"></b></label><input type="number" class="numin" id="m3n" min="1" max="100" value="${n}"></div><p class="note">也可以直接点百数表里的格子。因数是成对出现的。</p>`
           : `<div class="row"><button class="btn primary" id="m3Go">▶ 开始筛</button><button class="btn" id="m3All">一下筛完</button></div><p class="note">先划掉 1；再留下 2，划掉 2 的其他倍数；留下 3，划掉 3 的其他倍数……剩下的就是质数。</p>`;
         if (mode === 'mult') { $('#m3a').oninput = e => { a = +e.target.value; draw(); }; $('#m3b').oninput = e => { b = +e.target.value; draw(); }; }
         if (mode === 'factor') $('#m3n').oninput = e => { n = +e.target.value; draw(); };

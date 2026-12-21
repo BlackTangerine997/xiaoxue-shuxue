@@ -57,9 +57,9 @@ MODS.push({
   ],
   lab: {
     build(stack, side) {
-      stack.innerHTML = `<div class="card labcard"><h3>① 按比分配</h3><p class="sub2">把总数分成 a + b 份，青色拿 a 份，橙色拿 b 份。拖<span class="where"></span>的滑块试试。</p><div id="m5Seg"></div><div class="eqn" id="m5SegEq"></div></div>
-        <div class="card labcard"><h3>② 百分数和折扣</h3><p class="sub2">一个大方块是 100%，每一小格是 1%。拖<span class="where2"></span>的滑块改百分数和原价。</p><div id="m5Pct"></div><div class="eqn" id="m5PctEq"></div></div>`;
-      const sl = (id, lab, min, max, v) => `<div class="ctl"><label class="ctl-h" for="${id}"><span>${lab}</span><b id="o${id}"></b></label><input type="range" id="${id}" min="${min}" max="${max}" value="${v}"></div>`;
+      stack.innerHTML = `<div class="card labcard"><h3>① 按比分配</h3><p class="sub2">把总数分成 a + b 份，青色拿 a 份，橙色拿 b 份。改下面的数字试试。</p><div id="m5Seg"></div><div class="eqn" id="m5SegEq"></div></div>
+        <div class="card labcard"><h3>② 百分数和折扣</h3><p class="sub2">一个大方块是 100%，每一小格是 1%。改下面的数字：百分数和原价。</p><div id="m5Pct"></div><div class="eqn" id="m5PctEq"></div></div>`;
+      const sl = (id, lab, min, max, v) => `<div class="ctl"><label class="ctl-h" for="${id}"><span>${lab}</span><b id="o${id}"></b></label><input type="number" class="numin" id="${id}" min="${min}" max="${max}" value="${v}"></div>`;
       side.innerHTML = `<div class="card-h"><h3>按比分配</h3></div>${sl('m5t', '总数', 6, 120, 35)}${sl('m5a', '比的前项 a', 1, 9, 3)}${sl('m5b', '比的后项 b', 1, 9, 4)}<div class="sep"></div>
         <div class="card-h"><h3>百分数</h3></div>${sl('m5p', '百分数', 0, 100, 80)}${sl('m5o', '原价（元）', 50, 500, 200)}<p class="note">80% 就是“八折”，85% 就是“八五折”。</p>`;
       const V = id => +$('#' + id).value;

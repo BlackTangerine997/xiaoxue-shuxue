@@ -67,16 +67,17 @@ MODS.push({
   ],
   lab: {
     build(stack, side) {
-      stack.innerHTML = `<div class="card labcard"><h3>① 数位表：小数点怎么跑</h3><p class="sub2">点<span class="where"></span>「操作」里的按钮，乘或除以 10、100、1000，看<b>红色小数点</b>往哪边移、移几位。金色的 0 是位数不够时补上的。</p>
+      stack.innerHTML = `<div class="card labcard"><h3>① 数位表：小数点怎么跑</h3><p class="sub2">点下面「操作」里的按钮，乘或除以 10、100、1000，看<b>红色小数点</b>往哪边移、移几位。金色的 0 是位数不够时补上的。</p>
           <div class="pvwrap"><table class="pv"><thead><tr>${PV.map(n => `<th>${n}</th>`).join('')}</tr></thead><tbody><tr id="m2Row"></tr></tbody></table><i class="pvdot" id="m2Dot"></i></div>
           <div class="eqn" id="m2Eq"></div></div>
-        <div class="card labcard"><h3>② 百格图：小数有多大</h3><p class="sub2">一个大方块代表 1，每一小格是 0.01。拖动<span class="where2"></span>的滑块，或者点 ×10、÷10 这些按钮改变这个数。</p><div id="m2Grid"></div></div>`;
+        <div class="card labcard"><h3>② 百格图：小数有多大</h3><p class="sub2">一个大方块代表 1，每一小格是 0.01。在下面的框里改数字，看大方块怎么变。</p><div id="m2Grid"></div></div>`;
       side.innerHTML = `<div class="card-h"><h3>操作</h3></div>
-        <div class="ctl"><label class="ctl-h" for="m2v"><span>选一个小数</span><b id="m2ov"></b></label><input type="range" id="m2v" min="1" max="399" step="1" value="205"></div>
         <div class="seg">${[['×10', 1], ['×100', 2], ['×1000', 3]].map(([s, k]) => `<button class="btn" data-k="${k}">${s}</button>`).join('')}</div>
         <div class="seg">${[['÷10', -1], ['÷100', -2], ['÷1000', -3]].map(([s, k]) => `<button class="btn" data-k="${k}">${s}</button>`).join('')}</div>
         <div class="sep"></div><div class="kv"><span>读作</span><b id="m2Read"></b><span>组成</span><b id="m2Comp"></b></div>
-        <p class="note">记住：乘 → 小数点向右；除 → 小数点向左。移几位，看 10、100、1000 后面有几个 0。</p>`;
+        <p class="note">记住：乘 → 小数点向右；除 → 小数点向左。移几位，看 10、100、1000 后面有几个 0。</p>
+        <div class="card-h"><h3>改这个小数</h3></div>
+        <div class="ctl"><label class="ctl-h" for="m2v"><span>选一个小数（0.01 ～ 3.99）</span><b id="m2ov"></b></label><input type="number" class="numin" id="m2v" min="0.01" max="3.99" step="0.01" value="2.05"></div>`;
       let u = 20500, busy = false;
       const P10 = k => Math.pow(10, k);
       const dig = (v, p) => Math.floor(v / P10(p + 4)) % 10;
@@ -117,14 +118,14 @@ MODS.push({
         $('#m2Eq').innerHTML = `${valStr(old)} ${k > 0 ? '×' : '÷'} ${P10(Math.abs(k))} = <b class="c1">${valStr(nu)}</b><small>小数点向${k > 0 ? '右' : '左'}移动 ${Math.abs(k)} 位</small>`;
         const eq = $('#m2Eq').innerHTML;
         const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        setTimeout(() => { busy = false; if (!$('#m2Row')) return; u = nu; render(); $('#m2Eq').innerHTML = eq; $('#m2v').value = clamp(Math.round(u / 100), 1, 399); busy = false; }, reduce ? 0 : 900);
+        setTimeout(() => { busy = false; if (!$('#m2Row')) return; u = nu; render(); $('#m2Eq').innerHTML = eq; $('#m2v').value = clamp(Math.round(u / 100), 1, 399) / 100; busy = false; }, reduce ? 0 : 900);
       }
       $$('[data-k]', side).forEach(b => b.addEventListener('click', () => shift(+b.dataset.k)));
-      $('#m2v').addEventListener('input', e => { u = +e.target.value * 100; render(); });
+      $('#m2v').addEventListener('input', e => { u = Math.round(+e.target.value * 100) * 100; render(); });
       render();
       return {
-        grid() { u = 3600; $('#m2v').value = 36; render(); $('#m2Grid').scrollIntoView({ behavior: 'smooth', block: 'center' }); },
-        x10() { u = 20500; $('#m2v').value = 205; render(); $('#m2Row').scrollIntoView({ behavior: 'smooth', block: 'center' }); },
+        grid() { u = 3600; $('#m2v').value = 0.36; render(); $('#m2Grid').scrollIntoView({ behavior: 'smooth', block: 'center' }); },
+        x10() { u = 20500; $('#m2v').value = 2.05; render(); $('#m2Row').scrollIntoView({ behavior: 'smooth', block: 'center' }); },
       };
     }
   },

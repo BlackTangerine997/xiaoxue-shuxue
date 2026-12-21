@@ -96,7 +96,7 @@ MODS.push({
       fig: () => sv(440, 210, tx(220, 40, '48 − 16 ÷ 4 × 2', 't huge') + ln(150, 52, 238, 52, 'lng') + tx(194, 72, '① 16 ÷ 4 = 4', 't sm go') +
         ln(150, 86, 286, 86, 'lnc') + tx(218, 106, '② 4 × 2 = 8', 't sm cy') + ln(70, 120, 286, 120, 'lnr') + tx(178, 140, '③ 48 − 8 = 40', 't sm co') +
         tx(220, 186, '乘除是同一级：从左往右，先除后乘', 't'), '运算顺序示例') },
-    { t: '运算定律', sub: '交换律、结合律、分配律', btn: ['dist', '拖动滑块看分配律'],
+    { t: '运算定律', sub: '交换律、结合律、分配律', btn: ['dist', '改数字看分配律'],
       life: '买 3 件 T 恤（每件 25 元）和 3 条短裤（每条 75 元）。可以分开算 3×25 + 3×75，也可以先把一套凑起来算 3×(25+75)。两种算法花的钱一样多。',
       html: `<ul><li><b>交换律：</b>交换两个数的位置，和（积）不变。</li><li><b>结合律：</b>三个数相加（相乘），先把哪两个结合起来都行。</li><li><b>乘法分配律：</b>a × (b + c) = a × b + a × c。一个数乘两个数的和，可以先分别乘，再相加。</li></ul>
         <div class="key">看右图：大长方形的面积 = 宽 × 总长 = 3 × (6 + 4)；也等于两块小长方形面积之和 = 3 × 6 + 3 × 4。<b>分配律就是这个面积图。</b></div>
@@ -117,7 +117,7 @@ MODS.push({
   ],
   lab: {
     build(stack, side) {
-      stack.innerHTML = `<div class="card labcard"><h3>① 乘法分配律：面积图</h3><p class="sub2">长方形宽 a，长分成 b、c 两段。拖动<span class="where"></span>「面积图参数」里的滑块，看两种算法是不是永远相等。</p><div id="m1Area"></div><div class="eqn" id="m1Eq"></div></div>
+      stack.innerHTML = `<div class="card labcard"><h3>① 乘法分配律：面积图</h3><p class="sub2">长方形宽 a，长分成 b、c 两段。改下面「面积图参数」里的数字（也可以点 − ＋），看两种算法是不是永远相等。</p><div id="m1Area"></div><div class="eqn" id="m1Eq"></div></div>
         <div class="card labcard"><h3>② 运算顺序：像作业本上那样一行一行算</h3>
           <p class="sub2">这就是课本上的<b>脱式计算</b>。在最下面一行里，<b>点一个符号</b>（+ − × ÷），选你觉得<b>应该先算</b>的那一步。选对了就自动往下写一行，选错了会告诉你为什么。不会选就点“告诉我”。</p>
           <div class="tuo-rule" id="m1Rule"><span>① 有括号，先算括号里</span><i>→</i><span>② 再算 × ÷</span><i>→</i><span>③ 最后算 + −</span><span>同一级：从左往右</span></div>
@@ -129,9 +129,9 @@ MODS.push({
           <div class="row" style="margin:8px 0 0"><input class="txtin" id="m1In" inputmode="none" autocomplete="off" placeholder="点下面的按键输入，如 (36 + 64) ÷ 4 × 3" style="flex:1;min-width:180px"><button class="btn" id="m1Go">用这个算式</button></div>
           <div class="keypad" id="m1Keys">${['7', '8', '9', '÷', '(', '4', '5', '6', '×', ')', '1', '2', '3', '−', '⌫', '0', '.', '清空', '+', '算这个'].map(k => `<button type="button" class="btn key${'÷×−+()'.includes(k) ? ' op' : ''}${k === '算这个' ? ' primary' : ''}" data-k="${k}">${k}</button>`).join('')}</div></div>`;
       side.innerHTML = `<div class="card-h"><h3>面积图参数</h3></div>
-        <div class="ctl"><label class="ctl-h" for="m1a"><span>宽 a</span><b id="m1oa"></b></label><input type="range" id="m1a" min="1" max="8" step="1" value="3"></div>
-        <div class="ctl"><label class="ctl-h" for="m1b"><span>第一段 b</span><b id="m1ob"></b></label><input type="range" id="m1b" min="1" max="12" step="1" value="6"></div>
-        <div class="ctl"><label class="ctl-h" for="m1c"><span>第二段 c</span><b id="m1oc"></b></label><input type="range" id="m1c" min="1" max="9" step="1" value="4"></div>
+        <div class="ctl"><label class="ctl-h" for="m1a"><span>宽 a</span><b id="m1oa"></b></label><input type="number" class="numin" id="m1a" min="1" max="8" step="1" value="3"></div>
+        <div class="ctl"><label class="ctl-h" for="m1b"><span>第一段 b</span><b id="m1ob"></b></label><input type="number" class="numin" id="m1b" min="1" max="12" step="1" value="6"></div>
+        <div class="ctl"><label class="ctl-h" for="m1c"><span>第二段 c</span><b id="m1oc"></b></label><input type="number" class="numin" id="m1c" min="1" max="9" step="1" value="4"></div>
         <p class="note">青色块 = a × b，橙色块 = a × c。合起来就是整个长方形 a × (b + c)。</p>`;
       const A = $('#m1a'), B = $('#m1b'), C = $('#m1c');
       const draw = () => {

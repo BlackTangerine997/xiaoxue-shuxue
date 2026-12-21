@@ -274,7 +274,7 @@ function renderVideo(id) {
   if (!sc || !lines) { box.innerHTML = ''; return; }
   const [ttl, sub] = VIDEO_TITLE[id];
   box.innerHTML = `<details class="card videocard"><summary class="lesson-h"><span class="lesson-ico">🎬</span><span class="lesson-tt"><b>动画短片：${ttl}</b><small>${sub}</small></span></summary>
-    <div class="vbody"><div class="vstage"></div><div class="vsub" role="status"></div>
+    <div class="vbody"><div class="vframe"><div class="vstage"></div><div class="vsub" role="status"></div></div>
       <div class="vctl"><button class="btn primary vplay">▶ 播放</button><button class="btn vre">↺ 重播</button><span class="vdots"></span></div>
       <input type="range" class="vseek" min="0" max="1000" value="0" aria-label="拖动进度条：想看哪一幕就拖到哪里">
       <p class="vnote"></p></div></details>`;

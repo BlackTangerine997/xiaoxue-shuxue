@@ -54,13 +54,13 @@ MODS.push({
   ],
   lab: {
     build(stack, side) {
-      stack.innerHTML = `<div class="card labcard"><h3>① 鸡兔同笼：假设法</h3><p class="sub2">先假设全是鸡，再一只一只把鸡换成兔，看脚数怎么变。先在<span class="where"></span>选一道题，再点按钮一步一步来。</p><div id="m9Cage"></div><div class="eqn" id="m9CageEq"></div></div>
-        <div class="card labcard"><h3>② 植树问题</h3><p class="sub2">拖<span class="where2"></span>的滑块改路长和间隔，点按钮换种法，数一数有几棵树、几个间隔。</p><div id="m9Tree"></div><div class="eqn" id="m9TreeEq"></div></div>`;
+      stack.innerHTML = `<div class="card labcard"><h3>① 鸡兔同笼：假设法</h3><p class="sub2">先假设全是鸡，再一只一只把鸡换成兔，看脚数怎么变。先在下面选一道题，再点按钮一步一步来。</p><div id="m9Cage"></div><div class="eqn" id="m9CageEq"></div></div>
+        <div class="card labcard"><h3>② 植树问题</h3><p class="sub2">改下面的数字（路长和间隔），点按钮换种法，数一数有几棵树、几个间隔。</p><div id="m9Tree"></div><div class="eqn" id="m9TreeEq"></div></div>`;
       side.innerHTML = `<div class="card-h"><h3>鸡兔同笼</h3></div><div class="seg" id="m9Pre"></div>
         <div class="seg"><button class="btn" id="m9All">① 假设全是鸡</button><button class="btn" id="m9One">② 换 1 只兔</button><button class="btn" id="m9Fin">一步换完</button></div><div class="sep"></div>
         <div class="card-h"><h3>植树</h3></div>
-        <div class="ctl"><label class="ctl-h" for="m9L"><span>路长（米）</span><b id="m9oL"></b></label><input type="range" id="m9L" min="10" max="60" step="10" value="20"></div>
-        <div class="ctl"><label class="ctl-h" for="m9D"><span>每隔几米种一棵</span><b id="m9oD"></b></label><input type="range" id="m9D" min="2" max="10" step="1" value="5"></div>
+        <div class="ctl"><label class="ctl-h" for="m9L"><span>路长（米）</span><b id="m9oL"></b></label><input type="number" class="numin" id="m9L" min="10" max="60" step="10" value="20"></div>
+        <div class="ctl"><label class="ctl-h" for="m9D"><span>每隔几米种一棵</span><b id="m9oD"></b></label><input type="number" class="numin" id="m9D" min="2" max="10" step="1" value="5"></div>
         <div class="seg" id="m9Mode">${Object.entries(TREES).map(([k, v]) => `<button class="btn" data-k="${k}">${v[0]}</button>`).join('')}</div>`;
       const PRE = [[10, 32], [8, 22], [20, 54], [12, 34]];
       let H, Fe, k = -1, tmode = 'both';

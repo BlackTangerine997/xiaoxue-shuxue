@@ -55,14 +55,14 @@ MODS.push({
   ],
   lab: {
     build(stack, side) {
-      stack.innerHTML = `<div class="card labcard"><h3>① 天平解方程</h3><p class="sub2">橙色盒子里装着 x 克，青色小块每个 1 克。用<span class="where"></span>的按钮对<b>两边同时</b>操作，让左边只剩一个 x。</p><div id="m6Bal"></div><div class="eqn" id="m6Eq"></div><ol class="steplog" id="m6Log"></ol></div>
-        <div class="card labcard"><h3>② 数轴：正数和负数</h3><p class="sub2">拖动<span class="where2"></span>「数轴」里的滑块，移动 A、B 两点，看谁大、相距多远。</p><div id="m6Line"></div><div class="eqn" id="m6LineEq"></div></div>`;
+      stack.innerHTML = `<div class="card labcard"><h3>① 天平解方程</h3><p class="sub2">橙色盒子里装着 x 克，青色小块每个 1 克。用下面的按钮对<b>两边同时</b>操作，让左边只剩一个 x。</p><div id="m6Bal"></div><div class="eqn" id="m6Eq"></div><ol class="steplog" id="m6Log"></ol></div>
+        <div class="card labcard"><h3>② 数轴：正数和负数</h3><p class="sub2">改下面「数轴」里的数字，移动 A、B 两点，看谁大、相距多远。</p><div id="m6Line"></div><div class="eqn" id="m6LineEq"></div></div>`;
       side.innerHTML = `<div class="card-h"><h3>选一个方程</h3></div><div class="seg" id="m6Pre"></div>
         <div class="seg"><button class="btn" id="m6Sub">两边各拿走 1 克</button><button class="btn" id="m6Div">两边平均分，只留 1 份</button></div>
         <div class="seg"><button class="btn" id="m6Bad">只拿左边 1 克（试试会怎样）</button><button class="btn" id="m6Reset">重来</button></div><div class="sep"></div>
         <div class="card-h"><h3>数轴</h3></div>
-        <div class="ctl"><label class="ctl-h" for="m6A"><span>A 点（青色）</span><b id="m6oA"></b></label><input type="range" id="m6A" min="-10" max="10" value="-2"></div>
-        <div class="ctl"><label class="ctl-h" for="m6B"><span>B 点（橙色）</span><b id="m6oB"></b></label><input type="range" id="m6B" min="-10" max="10" value="3"></div>`;
+        <div class="ctl"><label class="ctl-h" for="m6A"><span>A 点（青色）</span><b id="m6oA"></b></label><input type="number" class="numin" id="m6A" min="-10" max="10" value="-2"></div>
+        <div class="ctl"><label class="ctl-h" for="m6B"><span>B 点（橙色）</span><b id="m6oB"></b></label><input type="number" class="numin" id="m6B" min="-10" max="10" value="3"></div>`;
       const PRE = [{ k: 1, a: 5, b: 12, x: 7 }, { k: 3, a: 0, b: 18, x: 6 }, { k: 2, a: 4, b: 16, x: 6 }, { k: 3, a: 2, b: 14, x: 4 }];
       let eq, st, wrong = false;
       const txt = s => `${s.k === 1 ? '' : s.k}x${s.a ? ` + ${s.a}` : ''} = ${s.b}`;

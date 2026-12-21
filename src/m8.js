@@ -53,7 +53,7 @@ MODS.push({
   lab: {
     build(stack, side) {
       stack.innerHTML = `<div class="card labcard"><h3 id="m8Title"></h3><p class="sub2" id="m8Hint"></p><div id="m8Stage"></div><div class="eqn" id="m8Eq"></div></div>`;
-      const sl = (id, lab, min, max, v) => `<div class="ctl" id="w${id}"><label class="ctl-h" for="${id}"><span>${lab}</span><b id="o${id}"></b></label><input type="range" id="${id}" min="${min}" max="${max}" value="${v}"></div>`;
+      const sl = (id, lab, min, max, v) => `<div class="ctl" id="w${id}"><label class="ctl-h" for="${id}"><span>${lab}</span><b id="o${id}"></b></label><input type="number" class="numin" id="${id}" min="${min}" max="${max}" value="${v}"></div>`;
       side.innerHTML = `<div class="card-h"><h3>选择</h3></div>
         <div class="seg" id="m8Mode"><button class="btn" data-m="box">长方体·小方块</button><button class="btn" data-m="net">长方体·展开图</button><button class="btn" data-m="cyl">圆柱与圆锥</button></div>
         <div id="m8Box">${sl('m8l', '长 a（cm）', 1, 6, 4)}${sl('m8w', '宽 b（cm）', 1, 5, 3)}${sl('m8h', '高 h（cm）', 1, 5, 2)}</div>
@@ -68,7 +68,7 @@ MODS.push({
         const l = V('m8l'), w = V('m8w'), h = V('m8h');
         let g = '', eq = '', title = '', hint = '';
         if (mode === 'box') {
-          title = '用 1 cm³ 的小方块搭长方体'; hint = '每个小方块是 1 cm³。拖动滑块，数一数一共用了多少块。';
+          title = '用 1 cm³ 的小方块搭长方体'; hint = '每个小方块是 1 cm³。改下面长、宽、高的数字，数一数一共用了多少块。';
           g = boxFig(l, w, h, 440, 300, { grid: true, labels: [`长 ${l}`, `宽 ${w}`, `高 ${h}`] });
           eq = `体积 V = ${l} × ${w} × ${h} = <b class="c1">${l * w * h} cm³</b>（共 ${l * w * h} 个小方块）<small>一层 ${l} × ${w} = ${l * w} 块，摆 ${h} 层　｜　表面积 2 × (${l}×${w} + ${l}×${h} + ${w}×${h}) = ${2 * (l * w + l * h + w * h)} cm²　｜　棱长总和 4 × (${l}+${w}+${h}) = ${4 * (l + w + h)} cm${l === w && w === h ? '　｜　这是正方体！' : ''}</small>`;
         } else if (mode === 'net') {
