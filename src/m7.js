@@ -8,13 +8,12 @@ function angleArc(x, y, r, a0, a1, c = 'lng') { const p = a => [x + r * Math.cos
 MODS.push({
   id: 'm7', ico: '📐', name: '平面图形：角、周长与面积', grades: '四上 · 四下 · 五上 · 六上',
   units: ['四上 3 角的度量', '四上 5 平行四边形和梯形', '四下 5 三角形', '五上 6 多边形的面积', '六上 5 圆'],
-  why: '<b>和初一的关系：</b>初一上册第四章“几何图形初步”学线段、射线、角；七下学平行线、三角形。小学的面积公式和“转化”的思路会一直用到初中。',
   fx: 'blocks', praise: ['面积拼满，完全正确！', '转化思想，用得漂亮', '底和高找得准', '图形高手，满分！', '角度判断稳稳的'],
-  rules: `<div class="law"><div class="t">角</div><div class="f">锐角 &lt; 90° = 直角 &lt; 钝角 &lt; 180° = 平角；周角 = 360°</div><div class="eg">60° 是锐角，90° 是直角，120° 是钝角；3 点整时针和分针成 90°</div></div>
-    <div class="law"><div class="t">三角形</div><div class="f">内角和 <em>180°</em>；任意两边之和大于第三边</div><div class="eg">两个角是 50° 和 60°，第三个角 = 180° − 50° − 60° = 70°；3 cm、4 cm、8 cm 围不成三角形（3 + 4 &lt; 8）</div></div>
-    <div class="law"><div class="t">面积公式</div><div class="f">长方形 S = ab　正方形 S = a²<br>平行四边形 S = ah<br>三角形 S = ah ÷ 2<br>梯形 S = (a + b)h ÷ 2</div><div class="eg">底 6 cm、高 4 cm 的三角形：S = 6 × 4 ÷ 2 = 12（cm²）；上底 3 cm、下底 5 cm、高 4 cm 的梯形：S = (3 + 5) × 4 ÷ 2 = 16（cm²）</div></div>
-    <div class="law"><div class="t">圆</div><div class="f">d = 2r；C = πd = 2πr；<em>S = πr²</em>（π ≈ 3.14）</div><div class="eg">r = 2 cm：C = 2 × 3.14 × 2 = 12.56（cm），S = 3.14 × 2² = 12.56（cm²）</div></div>
-    <div class="law"><div class="t">面积单位</div><div class="f">1 m² = 100 dm² = 10000 cm²<br>1 公顷 = 10000 m²；1 km² = 100 公顷</div><div class="eg">3 m² = 300 dm²；20000 m² = 2 公顷</div></div>
+  rules: `<div class="law"><div class="t">角</div><div class="f">锐角 &lt; 90° = 直角 &lt; 钝角 &lt; 180° = 平角；周角 = 360°</div>${eg('它们是什么角？', '60° → {锐角}|比 90° 小', '90° → {直角}|3 点整，时针和分针就是这样', '120° → {钝角}|比 90° 大，比 180° 小')}</div>
+    <div class="law"><div class="t">三角形</div><div class="f">内角和 <em>180°</em>；任意两边之和大于第三边</div>${eg('两个角是 50° 和 60°，第三个角呢？', '50° + 60° = 110°|先把知道的两个角加起来', '180° − 110° = {70°}|三个角一共 180°')}${eg('3 cm、4 cm、8 cm 能围成三角形吗？', '3 + 4 = 7（cm）|先把两条短边接起来', '7 &lt; 8，{围不成}|接起来还没有长边长')}</div>
+    <div class="law"><div class="t">面积公式</div><div class="f">长方形 S = ab　正方形 S = a²<br>平行四边形 S = ah<br>三角形 S = ah ÷ 2<br>梯形 S = (a + b)h ÷ 2</div>${eg('三角形：底 6 cm，高 4 cm', '6 × 4 = 24|先算同底同高的平行四边形', '24 ÷ 2 = {12}（cm²）|三角形是它的一半')}${eg('梯形：上底 3 cm，下底 5 cm，高 4 cm', '3 + 5 = 8|上底加下底', '8 × 4 = 32|再乘高，得到拼成的平行四边形', '32 ÷ 2 = {16}（cm²）|梯形是它的一半')}</div>
+    <div class="law"><div class="t">圆</div><div class="f">d = 2r；C = πd = 2πr；<em>S = πr²</em>（π ≈ 3.14）</div>${eg('圆的半径是 2 cm', '周长：2 × 3.14 × 2 = {12.56}（cm）|绕圆一圈有多长', '面积：3.14 × 2 × 2 = {12.56}（cm²）|r² 就是 2 × 2。数字碰巧一样，单位可不同')}</div>
+    <div class="law"><div class="t">面积单位</div><div class="f">1 m² = 100 dm² = 10000 cm²<br>1 公顷 = 10000 m²；1 km² = 100 公顷</div>${eg('3 m² 是多少 dm²？', '3 × 100 = {300}（dm²）|1 m² 有 100 dm²，大单位换小单位用乘')}${eg('20000 m² 是多少公顷？', '20000 ÷ 10000 = {2}（公顷）|小单位换大单位用除')}</div>
     <div class="warn">三角形、梯形的面积公式里有“÷ 2”：它们都是拼成平行四边形后的一半。</div>`,
   lesson: [
     { t: '线与角', sub: '锐角、直角、钝角、平角、周角',
